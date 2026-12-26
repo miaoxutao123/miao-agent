@@ -27,14 +27,14 @@ type QuickProfile struct {
 
 var (
 	profileAlias  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
-	profileModel  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:+/@-]{0,255}$`)
-	profileHost   = regexp.MustCompile(`^[a-z0-9][a-z0-9.-]*$`)
-	excludedModel = regexp.MustCompile(`(?i)(^|[/.:_-])(anthropic|claude)($|[/.0-9:_-])`)
+	profileModel  = regexp.MustCompile(`^[\pL\pN_][\pL\pN_.:+/@~ ()\[\]-]{0,511}$`)
+	profileHost   = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]*$`)
+	excludedModel = regexp.MustCompile(`(?i)(^|[^a-z0-9])(anthropic|claude)($|[^a-z])`)
 	keyCharacters = regexp.MustCompile(`^[!-~]+$`)
 )
 
 func validModelID(id string) bool {
-	return profileModel.MatchString(id) && !strings.Contains(id, "..") &&
+	return id == strings.TrimSpace(id) && profileModel.MatchString(id) && !strings.Contains(id, "..") &&
 		!strings.Contains(id, "//") && !strings.HasSuffix(id, "/") && !excludedModel.MatchString(id)
 }
 
@@ -44,7 +44,7 @@ func profileURL(raw string, proxy bool) (*url.URL, bool) {
 		strings.ContainsAny(raw, "?#\\%") || strings.HasSuffix(u.Host, ":") {
 		return nil, false
 	}
-	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	host := strings.TrimRight(strings.ToLower(u.Hostname()), ".")
 	if host == "localhost" {
 		host = "127.0.0.1"
 	}
@@ -74,7 +74,7 @@ func profileURL(raw string, proxy bool) (*url.URL, bool) {
 		}
 	} else {
 		if u.Scheme != "https" && !(local && u.Scheme == "http") || u.EscapedPath() != u.Path ||
-			strings.Contains(u.Path, "//") || excludedModel.MatchString(u.Path) {
+			strings.Contains(u.Path, "//") {
 			return nil, false
 		}
 		for _, part := range strings.Split(u.Path, "/") {
@@ -87,14 +87,27 @@ func profileURL(raw string, proxy bool) (*url.URL, bool) {
 }
 
 func (p QuickProfile) suffix() string {
-	if p.Protocol == "openai_responses" {
+	switch p.Protocol {
+	case "openai_responses":
 		return "/responses"
+	case "anthropic_messages":
+		return "/messages"
+	case "gemini_generate":
+		return "/models/" + url.PathEscape(p.Model) + ":generateContent"
+	case "ollama_chat":
+		return "/chat"
+	case "auto":
+		return ""
 	}
 	return "/chat/completions"
 }
 
 func (p QuickProfile) prefix() string {
-	return strings.TrimSuffix(p.BaseURL, p.suffix())
+	u, _ := url.Parse(p.BaseURL)
+	if u.Path == p.suffix() {
+		u.Path = ""
+	}
+	return u.String()
 }
 
 func NormalizeProfile(p QuickProfile) (QuickProfile, error) {
@@ -106,9 +119,6 @@ func NormalizeProfile(p QuickProfile) (QuickProfile, error) {
 	if !profileAlias.MatchString(p.Alias) || p.Alias == googleEmbeddingAlias || p.Alias == geminiAlias {
 		return QuickProfile{}, errors.New("请使用 1 至 64 位有效别名，首位为英文字母或数字")
 	}
-	if !validModelID(p.Model) {
-		return QuickProfile{}, errors.New("模型名称无效，暂不支持 Anthropic 模型")
-	}
 	base, local := profileURL(strings.TrimSpace(p.BaseURL), false)
 	if base == nil {
 		return QuickProfile{}, errors.New("API Base 无效，远程地址须使用 HTTPS，不能包含账号、查询或片段")
@@ -119,6 +129,13 @@ func NormalizeProfile(p QuickProfile) (QuickProfile, error) {
 	if p.APIKey != "" && (len(p.APIKey) > 8192 || !keyCharacters.MatchString(p.APIKey) || strings.HasPrefix(p.APIKey, "sk-ant-")) {
 		return QuickProfile{}, errors.New("请检查 API 密钥，勿附带 Bearer 前缀")
 	}
+	if len(p.APIKey) >= 6 {
+		for _, field := range []string{p.BaseURL, p.Model, p.Proxy, p.Alias} {
+			if strings.Contains(field, p.APIKey) {
+				return QuickProfile{}, errors.New("请只在 API Key 栏填写密钥")
+			}
+		}
+	}
 	if p.Proxy != "" {
 		proxy, ok := profileURL(p.Proxy, true)
 		if !ok {
@@ -126,27 +143,12 @@ func NormalizeProfile(p QuickProfile) (QuickProfile, error) {
 		}
 		p.Proxy = proxy.String()
 	}
-	if p.Protocol == "" {
-		p.Protocol = "openai_chat"
-		if strings.HasSuffix(base.Path, "/responses") {
-			p.Protocol = "openai_responses"
-		}
+	if err := p.normalizeEndpoint(base); err != nil {
+		return QuickProfile{}, err
 	}
-	if p.Protocol != "openai_chat" && p.Protocol != "openai_responses" {
-		return QuickProfile{}, errors.New("请选择 Chat Completions 或 Responses 协议")
+	if !validModelID(p.Model) {
+		return QuickProfile{}, errors.New("模型名称无效，暂不支持 Anthropic 模型")
 	}
-	if base.Path == "" {
-		base.Path = "/v1"
-	} else if strings.HasSuffix(base.Path, "/responses") || strings.HasSuffix(base.Path, "/chat/completions") {
-		if !strings.HasSuffix(base.Path, p.suffix()) {
-			return QuickProfile{}, errors.New("完整接口路径与所选协议不匹配")
-		}
-		// A versionless full endpoint must stay distinguishable from a bare host.
-		if base.Path != p.suffix() {
-			base.Path = strings.TrimSuffix(base.Path, p.suffix())
-		}
-	}
-	p.BaseURL = base.String()
 	if p.WindowTokens == 0 {
 		p.WindowTokens = 65536
 	}
@@ -196,6 +198,9 @@ func ApplyProfiles(c *Config, profiles []QuickProfile, active string) error {
 		p, err := NormalizeProfile(raw)
 		if err != nil {
 			return err
+		}
+		if p.Protocol == "auto" {
+			return errors.New("请先识别模型协议或手动选择协议")
 		}
 		if shared[p.Alias] || models[p.Alias].operation() != "generation" || slices.Contains(aliases, p.Alias) {
 			return errors.New("连接别名重复或已被其他服务使用")

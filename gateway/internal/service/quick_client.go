@@ -2,13 +2,10 @@ package service
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"net"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
 )
@@ -29,6 +26,9 @@ func (p QuickProfile) client() *http.Client {
 
 func (p QuickProfile) adapter(client *http.Client, throttle func(time.Time)) Adapter {
 	chat := Chat{client: client, url: p.prefix() + p.suffix(), model: p.Model, token: p.APIKey, throttle: throttle}
+	if nativeGeneration(p.Protocol) {
+		return newNative(chat, p.Protocol)
+	}
 	if p.Protocol == "openai_responses" {
 		return &Responses{Chat: chat}
 	}
@@ -76,16 +76,16 @@ func profileError(ctx context.Context, status int, err error) error {
 	case status == 0:
 		return errors.New("无法连接服务，请检查地址、证书或代理")
 	}
-	return errors.New("未收到完整有效的响应，请检查协议和流式输出支持")
+	return errors.New("未收到完整有效的响应，请检查模型和所选协议")
 }
 
-// ProbeProfile performs one real, bounded streaming call with a fixed prompt.
+// ProbeProfile performs one real, bounded call with a fixed prompt.
 // It returns only a status, even if a provider reflects input or secrets.
 func ProbeProfile(ctx context.Context, p QuickProfile) error {
 	if strings.TrimSpace(p.Alias) == "" {
 		p.Alias = "probe"
 	}
-	p, err := NormalizeProfile(p)
+	p, err := DetectProfile(ctx, p)
 	if err != nil {
 		return err
 	}
@@ -106,59 +106,6 @@ func ProbeProfile(ctx context.Context, p QuickProfile) error {
 // DiscoverModels calls only the configured API prefix. Providers need not
 // support this operation: manual model entry remains available.
 func DiscoverModels(ctx context.Context, p QuickProfile) ([]string, error) {
-	if strings.TrimSpace(p.Alias) == "" {
-		p.Alias = "discovery"
-	}
-	if strings.TrimSpace(p.Model) == "" {
-		p.Model = "discovery"
-	}
-	p, err := NormalizeProfile(p)
-	if err != nil {
-		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, "GET", p.prefix()+"/models", nil)
-	if err != nil {
-		return nil, errors.New("无法解析模型目录地址")
-	}
-	req.Header.Set("Accept", "application/json")
-	if p.APIKey != "" {
-		req.Header.Set("Authorization", "Bearer "+p.APIKey)
-	}
-	client := p.client()
-	defer client.CloseIdleConnections()
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, profileError(ctx, 0, err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return nil, profileError(ctx, resp.StatusCode, nil)
-	}
-	const limit = 2 << 20
-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	var list struct {
-		Data []struct {
-			ID string `json:"id"`
-		} `json:"data"`
-	}
-	if err != nil || len(data) > limit || json.Unmarshal(data, &list) != nil || list.Data == nil {
-		return nil, errors.New("无法解析模型列表，请手动填写模型名")
-	}
-	seen := map[string]bool{}
-	var ids []string
-	for _, item := range list.Data {
-		id := item.ID
-		if !validModelID(id) || seen[id] || p.APIKey != "" && strings.Contains(id, p.APIKey) {
-			continue
-		}
-		seen[id] = true
-		ids = append(ids, id)
-	}
-	if len(ids) == 0 {
-		return nil, errors.New("未发现可用模型，请手动填写模型名")
-	}
-	slices.Sort(ids)
-	return ids, nil
+	_, ids, err := DiscoverProfile(ctx, p)
+	return ids, err
 }

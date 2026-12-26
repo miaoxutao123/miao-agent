@@ -15,6 +15,10 @@ import (
 type Responses struct {
 	Chat
 	effort string
+	continuationStore
+}
+
+type continuationStore struct {
 	mu     sync.Mutex
 	recent []continuation
 }
@@ -25,7 +29,7 @@ type continuation struct {
 	items []any
 }
 
-func (p *Responses) remember(k key, items []any) {
+func (p *continuationStore) remember(k key, items []any) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if len(p.recent) == 32 {
@@ -35,7 +39,7 @@ func (p *Responses) remember(k key, items []any) {
 	p.recent = append(p.recent, continuation{k, time.Now().Add(30 * time.Minute), items})
 }
 
-func (p *Responses) prior(k key) []any {
+func (p *continuationStore) prior(k key) []any {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	for i := len(p.recent) - 1; i >= 0; i-- {

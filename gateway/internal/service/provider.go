@@ -49,6 +49,7 @@ func (Mock) Generate(_ context.Context, q Request, emit Emit) (Answer, error) {
 // Chat maps the supported subset of Chat Completions to the native contract.
 // The caller owns retries. EOF, length limits and partial tool JSON never imply success.
 type Chat struct {
+	authProtocol      string
 	googleEmbedding   bool
 	client            *http.Client
 	url, token, model string
@@ -138,8 +139,8 @@ func (p Chat) postWithAccept(ctx context.Context, body []byte, emit Emit, parse 
 	req.Header.Set("Accept", accept)
 	if p.googleEmbedding {
 		req.Header.Set("x-goog-api-key", p.token)
-	} else if p.token != "" {
-		req.Header.Set("Authorization", "Bearer "+p.token)
+	} else {
+		profileAuth(req, p.authProtocol, p.token)
 	}
 	resp, err := p.client.Do(req)
 	if err != nil {

@@ -81,7 +81,9 @@ func New(cfg Config, path string) (*Server, error) {
 				completionLimit: m.MaxCompletionTokens,
 				throttle:        s.throttle(alias),
 			}
-			if m.Protocol == "openai_responses" {
+			if nativeGeneration(m.Protocol) {
+				s.providers[alias] = newNative(chat, m.Protocol)
+			} else if m.Protocol == "openai_responses" {
 				s.providers[alias] = &Responses{Chat: chat, effort: m.ReasoningEffort}
 			} else {
 				s.providers[alias] = chat
@@ -444,6 +446,8 @@ func (s *Server) localEndpoint(alias string) bool {
 		p = adapter
 	case *Responses:
 		p = adapter.Chat
+	case interface{ endpointURL() string }:
+		p.url = adapter.endpointURL()
 	default:
 		return false
 	}

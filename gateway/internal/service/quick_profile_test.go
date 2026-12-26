@@ -74,7 +74,7 @@ func TestQuickProbeAndDiscovery(t *testing.T) {
 			t.Error("empty Bearer header")
 		}
 		if r.URL.Path == "/prefix/models" && r.Method == "GET" {
-			fmt.Fprint(w, `{"data":[{"id":"z"},{"id":"a"},{"id":"z"},{"id":"anthropic/test"},{"id":"bad id"}]}`)
+			fmt.Fprint(w, `{"data":[{"id":"z"},{"id":"a"},{"id":"z"},{"id":"anthropic/test"},{"id":"bad\nid"},{"id":"本机 模型 (Q4)"}]}`)
 			return
 		}
 		body, _ := io.ReadAll(r.Body)
@@ -103,7 +103,7 @@ func TestQuickProbeAndDiscovery(t *testing.T) {
 	}
 	p.Model = ""
 	got, err := DiscoverModels(context.Background(), p)
-	if err != nil || !slices.Equal(got, []string{"a", "z"}) || calls.Load() != 3 {
+	if err != nil || !slices.Equal(got, []string{"a", "z", "本机 模型 (Q4)"}) || calls.Load() != 3 {
 		t.Fatal(got, err, calls.Load())
 	}
 }

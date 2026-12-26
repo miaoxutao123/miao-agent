@@ -101,7 +101,7 @@ func (m Model) supportsKind(kind string) bool {
 	case "text":
 		return true
 	case "image":
-		return m.Protocol == "openai_chat" || m.Protocol == "openai_responses" ||
+		return m.Protocol == "openai_chat" || m.Protocol == "openai_responses" || nativeGeneration(m.Protocol) ||
 			m.Protocol == "miao_embeddings" || m.Protocol == "gemini_embeddings" || m.Protocol == "rerank"
 	case "audio", "video":
 		if m.Protocol == "miao_embeddings" || m.Protocol == "gemini_embeddings" || m.Protocol == "rerank" {

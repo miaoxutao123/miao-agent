@@ -168,6 +168,15 @@ func (s *Server) count(ctx context.Context, q Request, alias string) (measuremen
 // Strata exposes its tokenizer through the Messages endpoint. Map both sides
 // of a call, including parallel calls, without adding an extra chat turn.
 func (p Chat) countBody(q Request) []byte {
+	body := p.messagesPayload(q)
+	if body == nil {
+		return nil
+	}
+	b, _ := json.Marshal(body)
+	return b
+}
+
+func (p Chat) messagesPayload(q Request) map[string]any {
 	var messages []any
 	for _, m := range q.Messages {
 		role := m.Role
@@ -211,8 +220,7 @@ func (p Chat) countBody(q Request) []byte {
 		}
 		body["tools"] = defs
 	}
-	b, _ := json.Marshal(body)
-	return b
+	return body
 }
 
 func (p Chat) strataTokens(ctx context.Context, q Request) (int, int) {

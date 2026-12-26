@@ -32,6 +32,8 @@ type setupReply struct {
 	Message  string           `json:"message"`
 	Active   string           `json:"active"`
 	Profiles []map[string]any `json:"profiles"`
+	Protocol string           `json:"protocol,omitempty"`
+	BaseURL  string           `json:"base_url,omitempty"`
 	Models   []string         `json:"models,omitempty"`
 }
 
@@ -144,8 +146,8 @@ func (v vault) resolve(req setupRequest) (service.QuickProfile, error) {
 	if err != nil {
 		return n, err
 	}
-	if reuse && (n.BaseURL != v.Profiles[i].BaseURL || n.Proxy != v.Profiles[i].Proxy) {
-		return n, errors.New("地址或代理已改变，请重新输入密钥，或明确清除密钥")
+	if reuse && (n.BaseURL != v.Profiles[i].BaseURL || n.Proxy != v.Profiles[i].Proxy || n.Protocol != v.Profiles[i].Protocol) {
+		return n, errors.New("地址、代理或协议已改变，请重新输入密钥，或明确清除密钥")
 	}
 	return n, nil
 }
@@ -156,7 +158,7 @@ func setup(path string, input io.Reader) setupReply {
 		return vault{}.reply(false, err.Error())
 	}
 	var req setupRequest
-	dec := json.NewDecoder(io.LimitReader(input, 64<<10))
+	dec := json.NewDecoder(io.LimitReader(input, 1<<20))
 	dec.DisallowUnknownFields()
 	if dec.Decode(&req) != nil {
 		return v.reply(false, "配置请求无效")
@@ -170,18 +172,26 @@ func setup(path string, input io.Reader) setupReply {
 		if err != nil {
 			return v.reply(false, err.Error())
 		}
-		if req.Action != "save" {
-			ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
-			defer cancel()
-			if req.Action == "models" {
-				items, err := service.DiscoverModels(ctx, p)
-				if err != nil {
-					return v.reply(false, err.Error())
-				}
-				out := v.reply(true, "已获取模型列表")
-				out.Models = items
-				return out
+		ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
+		defer cancel()
+		if req.Action == "models" {
+			resolved, items, err := service.DiscoverProfile(ctx, p)
+			if err != nil {
+				return v.reply(false, err.Error())
 			}
+			out := v.reply(true, "已获取模型列表")
+			out.Models = items
+			out.Protocol = resolved.Protocol
+			out.BaseURL = resolved.BaseURL
+			return out
+		}
+		if p.Protocol == "auto" {
+			p, err = service.DetectProfile(ctx, p)
+			if err != nil {
+				return v.reply(false, err.Error())
+			}
+		}
+		if req.Action == "test" {
 			if err := service.ProbeProfile(ctx, p); err != nil {
 				return v.reply(false, err.Error())
 			}
@@ -213,12 +223,13 @@ func setup(path string, input io.Reader) setupReply {
 		}
 	case "disable":
 		v.Active = ""
-		message = "已恢复内置启动方式"
+		message = "已取消默认连接"
 	default:
 		return v.reply(false, "不支持的配置操作")
 	}
 	if err := v.store(path); err != nil {
 		return vault{}.reply(false, "无法保存模型配置，请检查用户目录权限")
 	}
-	return v.reply(true, message+"，重启后生效")
+	out := v.reply(true, message+"，重启后生效")
+	return out
 }
