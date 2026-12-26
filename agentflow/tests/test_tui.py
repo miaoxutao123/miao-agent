@@ -7,6 +7,7 @@ import time
 import unittest
 
 import httpx
+from textual import active_app
 from textual.widgets import Static
 
 from miao.tui import MiaoApp
@@ -24,14 +25,16 @@ def response(value, status=200):
 
 
 async def until(condition):
+    # run_test exposes the active app before a pushed screen has composed its
+    # children. Its region is empty until the first layout has placed them.
+    app = active_app.get(None)
     async with asyncio.timeout(5):
-        while not condition():
+        while not ((app is None or app.screen.is_mounted and app.screen.region) and condition()):
             await asyncio.sleep(.03)
 
 
 async def mounted_screen(app, screen_type, heading=""):
-    # Textual pushes the screen onto the stack before composing its children.
-    await until(lambda: isinstance(app.screen, screen_type) and app.screen.is_mounted
+    await until(lambda: isinstance(app.screen, screen_type)
                 and (not heading or heading in app.screen.heading))
     return app.screen
 

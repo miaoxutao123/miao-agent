@@ -4,7 +4,7 @@
 
 在同一个工作区里与模型对话、检索资料、拆分开发任务，查看每次工具调用的结果。桌面和终端可以接续同一次运行。默认在本机推理，云端模型与网络工具需单独配置。
 
-[首次使用](START_HERE.txt) · [本版更新](RELEASE.md) · [安装与回滚](docs/INSTALL_RC.md) · [开发手册](HANDBOOK.md) · [非商业许可](LICENSE)
+[首次使用](START_HERE.txt) · [本版更新](RELEASE.md) · [安装与回滚](docs/INSTALL_RC.md) · [开发手册](HANDBOOK.md) · [CI 与发行](docs/CI_CD.md) · [非商业许可](LICENSE)
 
 ![桌面首页示例，使用合成项目](docs/images/home.png)
 
