@@ -34,13 +34,16 @@ class HTTPTests(unittest.IsolatedAsyncioTestCase):
         self.file.write_bytes(PROFILE.read_bytes())
         self.ext = Extensions(mcp=self.file)
         self.addAsyncCleanup(self.ext.close)
-        original = httpx.AsyncClient
+        # MCP imports AsyncClient | None while the mock is installed on Python 3.12.
+        case = self
 
-        def mock_client(**options):
-            self.assertFalse(options["follow_redirects"])
-            self.assertFalse(options["trust_env"])
-            return original(transport=httpx.MockTransport(self.response), **options)
-        self.enterContext(patch("httpx.AsyncClient", mock_client))
+        class MockClient(httpx.AsyncClient):
+            def __init__(self, **options):
+                case.assertFalse(options["follow_redirects"])
+                case.assertFalse(options["trust_env"])
+                super().__init__(transport=httpx.MockTransport(case.response), **options)
+
+        self.enterContext(patch("httpx.AsyncClient", MockClient))
 
     def response(self, request):
         self.assertEqual(str(request.url), anysearch.URL)
