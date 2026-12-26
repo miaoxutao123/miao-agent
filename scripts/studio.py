@@ -10,10 +10,11 @@ import sys
 import time
 
 from demo import EXE, ROOT, fetch, port
-from install_rc import load_profile, local, managed_root
-from local import STRATA, WorkspaceLocked, services, single_owner, strata_key
+from install_rc import local, managed_root
+from local import STRATA, WorkspaceLocked, services, single_owner
 from providers import CLOUD
 import features_b7
+import gateway_setup
 import voice_runtime_b8
 
 
@@ -33,14 +34,14 @@ def launch_mode(args):
     """Opt in to cloud providers explicitly. Never route an unconfigured PC to the network."""
     if args.offline:
         return "explicit"
-    if args.config or args.cloud or args.google or args.pie or args.cpu_python or args.state:
+    if args.config or args.cloud or args.google or args.pie or args.cpu_python:
         return None
-    return None if strata_key() else "no_strata"
+    return "no_model"
 
 
 def startup_workspace(base, requested, demo_reason):
     # Missing credentials must never cause the mock tool calls to target a real project.
-    if demo_reason == "no_strata" or (demo_reason and not requested):
+    if demo_reason == "no_model" or (demo_reason and not requested):
         work = base / "demo"
         if not local(base) or not local(work):
             raise ValueError("The demo directory must not be redirected.")
@@ -60,6 +61,16 @@ def startup_workspace(base, requested, demo_reason):
 
 
 def main():
+    # Restart only after Windows clients, both local services and the lock are gone.
+    restarted = False
+    while True:
+        result = launch_once(restarted)
+        if result != 77:
+            return result
+        restarted = True
+
+
+def launch_once(restarted):
     cli = argparse.ArgumentParser(description=__doc__)
     ui = cli.add_mutually_exclusive_group()
     ui.add_argument("--tui", action="store_true")
@@ -67,7 +78,7 @@ def main():
     source = cli.add_mutually_exclusive_group()
     source.add_argument("--offline", action="store_true", help="mock provider; single mode only")
     source.add_argument("--config", type=Path, help="trusted gateway configuration")
-    source.add_argument("--cloud", action="store_true", help="opt in to Strata, Kimi Coding and OpenAI Responses")
+    source.add_argument("--cloud", action="store_true", help="use the legacy multi-model example profile")
     cli.add_argument("--stay", action="store_true", help="keep services alive when the last UI closes")
     source_dir = cli.add_mutually_exclusive_group()
     source_dir.add_argument("--workspace", type=Path)
@@ -99,15 +110,15 @@ def main():
             return 1
     try:
         installed = managed_root(ROOT)
-        if installed and args.from_desktop and not args.offline:
-            # The desktop process receives no provider secrets from the first launcher.
-            load_profile(installed, os.environ, {"MIAO_STRATA_KEY"})
-        demo_reason = launch_mode(args)
-        if args.from_desktop and demo_reason == "no_strata":
-            raise ValueError("A project window needs a local model configuration.")
+        profile_file = gateway_setup.settings_file()
+        standard = gateway_setup.default_launch(args)
+        active = gateway_setup.selected(profile_file) if standard else ""
+        demo_reason = None if active else launch_mode(args)
+        if args.from_desktop and demo_reason == "no_model":
+            raise ValueError("A project window needs a default model.")
     except (OSError, ValueError, KeyError, TypeError):
         if not args.from_desktop:
-            cli.error("无法读取本机配置，请检查安装目录和 Strata 配置。")
+            cli.error("无法读取本机配置，请检查安装目录和模型配置。")
         print("MIAO_SETUP", flush=True)
         return 1
     args.offline = bool(demo_reason)
@@ -119,7 +130,7 @@ def main():
             return 1
         cli.error("无法打开工作区，请检查目录是否存在、有权限访问，且演示目录未被重定向。")
     config_source = CLOUD if args.cloud else args.config or (ROOT/"gateway/config.example.json" if args.offline else STRATA)
-    cfg = json.loads(config_source.read_text(encoding="utf-8-sig"))
+    cfg = gateway_setup.config(active) if active else json.loads(config_source.read_text(encoding="utf-8-sig"))
     if cfg["clients"]["agent"]["token_env"] != "MIAO_GATEWAY_TOKEN":
         cli.error("Use MIAO_GATEWAY_TOKEN for the agent client.")
     project = cfg["clients"]["agent"]["project"]
@@ -131,7 +142,7 @@ def main():
         if args.from_desktop:
             print("MIAO_PRIVATE", flush=True)
         cli.error(str(exc))
-    if config_source.resolve().is_relative_to(work):
+    if config_source.resolve().is_relative_to(work) or profile_file.is_relative_to(work):
         cli.error("Keep gateway configuration outside the workspace.")
     state.mkdir(parents=True, exist_ok=True)
     gw, ag = port(), port()
@@ -146,7 +157,8 @@ def main():
     with single_owner(state), features_b7.configure(cfg,args), voice_runtime_b8.configure(cfg,args):
         config = state / "launch.json"
         config.write_text(json.dumps(cfg), encoding="utf-8")
-        with services(work, state, config, cfg, token, port=ag, strata=not (args.offline or args.config),
+        with services(work, state, config, cfg, token, port=ag, strata=not (active or args.offline or args.config),
+                      profiles=profile_file if active else None,
                       demo_reason=demo_reason,
                       context_tokens=args.context_tokens, ssh=args.ssh, mcp=args.mcp,
                       jobs=args.jobs, skills=args.skills, cloud=args.cloud,
@@ -156,10 +168,13 @@ def main():
                             for k, v in item.items() if k in ("key_env", "token_env") and v}
             client = {k: v for k, v in os.environ.items() if k.upper() not in secret_names
                       and not k.upper().startswith(("MIAO_", "OPENAI_", "ANTHROPIC_", "ANYSEARCH_"))}
-            client.update(MIAO_DAEMON_TOKEN=token, MIAO_PORT=str(ag), PYTHONUTF8="1")
+            can_restart = standard and not args.both and not args.tui
+            client.update(MIAO_DAEMON_TOKEN=token, MIAO_PORT=str(ag), PYTHONUTF8="1",
+                          MIAO_SETUP_FILE=str(profile_file), MIAO_SETUP_EXE=str(gateway_setup.GATEWAY),
+                          MIAO_SETUP_ACTIVE=active, MIAO_SETUP_RESTART="1" if can_restart else "0")
             if not args.from_desktop:
-                if demo_reason=="no_strata":
-                    print("未配置本机 Strata，已在独立练习目录打开离线演示。连接本机模型后重新启动即可切换。",flush=True)
+                if demo_reason=="no_model":
+                    print("尚未选择默认模型，已打开独立演示。请在「模型与 API」添加模型并重启。",flush=True)
                 print(f"Miao · {project} · {work}\nState · {state}", flush=True)
             windows = []
             try:
@@ -168,7 +183,7 @@ def main():
                     windows.clear()
                     if choice in ("a", "b"):
                         windows.append(subprocess.Popen([app], cwd=ROOT, env=client))
-                        if args.from_desktop:
+                        if args.from_desktop and not restarted:
                             print("MIAO_READY", flush=True)
                     if choice in ("t", "b"):
                         windows.append(subprocess.Popen([sys.executable, "-X", "utf8", "-m", "miao.tui"],
@@ -179,7 +194,7 @@ def main():
                         time.sleep(.3)
                     result = max(p.returncode for p in windows)
                     if result or not sys.stdin.isatty():
-                        return result
+                        return 1 if result == 77 and not can_restart else result
                     status = fetch(f"http://127.0.0.1:{ag}/v1/activity", token)
                     if not args.stay and not any(status.values()):
                         return result

@@ -75,6 +75,9 @@ jobs:
         run: python scripts/build.py
       - if: matrix.suite == 'check'
         run: python scripts/first_launch_check.py
+      - name: Exercise saved model connections through Go and AgentFlow
+        if: matrix.suite == 'check'
+        run: python scripts/gateway_profiles_check.py
       - if: matrix.suite == 'check'
         run: python scripts/check.py
       - name: Recover an edit and a test after abrupt daemon exits

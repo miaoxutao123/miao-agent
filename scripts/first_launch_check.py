@@ -45,8 +45,9 @@ def check_new_window(base):
         assert output.getvalue().strip() == expected
 
     def services(work, state, config, cfg, token, **options):
-        assert work == selected and options["strata"] and not options["demo_reason"]
-        assert os.environ["MIAO_STRATA_KEY"] == "synthetic"
+        assert work == selected and not options["strata"] and not options["demo_reason"]
+        assert cfg["roles"]["main"] == ["chosen"] and options["profiles"].name=="profiles.dat"
+        assert "MIAO_STRATA_KEY" not in os.environ
         assert "MIAO_OPENAI_KEY" not in os.environ
         assert "synthetic" not in config.read_text(encoding="utf8")
         return nullcontext((window,window))
@@ -60,11 +61,14 @@ def check_new_window(base):
         launch(selected,"MIAO_SETUP")
         assert not (app / ".runtime").exists() and not spawn.called
         profile.write_text("MIAO_STRATA_KEY='synthetic'\nMIAO_OPENAI_KEY=skip", encoding="utf-8-sig")
-        launch(selected,"MIAO_READY")
-        assert "MIAO_STRATA_KEY" not in spawn.call_args.kwargs["env"]
-        assert "synthetic" not in str(spawn.call_args)
-        launch(profile.parent,"MIAO_PRIVATE")
-        launch(selected/"missing","MIAO_MISSING")
+        # Legacy environment settings cannot silently select a provider.
+        launch(selected,"MIAO_SETUP")
+        with patch.object(studio.gateway_setup, "selected", return_value="chosen"):
+            launch(selected,"MIAO_READY")
+            assert "MIAO_STRATA_KEY" not in spawn.call_args.kwargs["env"]
+            assert "synthetic" not in str(spawn.call_args)
+            launch(profile.parent,"MIAO_PRIVATE")
+            launch(selected/"missing","MIAO_MISSING")
         assert spawn.call_count == 1 and not (selected / "说明.txt").exists()
 
 
@@ -74,7 +78,7 @@ def check(base):
     flags=SimpleNamespace(offline=False,config=None,cloud=False,google=False,pie=False,cpu_python=None,state=None)
     with patch.dict(os.environ,{"MIAO_STRATA_KEY":"","LOCALAPPDATA":str(base)}):
         why=launch_mode(flags)
-        assert why=="no_strata"
+        assert why=="no_model"
         flags.cloud=True
         assert launch_mode(flags) is None
         flags.cloud=False

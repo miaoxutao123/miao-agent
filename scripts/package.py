@@ -17,7 +17,7 @@ GROUPS = ("docs/images/*.png", "third_party/*.zip", "third_party/*.txt", "third_
           "desktop/src/*.tsx", "desktop/src/*.ts", "desktop/src/*.css", "desktop/*.mjs")
 MANIFEST = ("LICENSE", "HANDBOOK.md", "RELEASE.md", "START_HERE.txt", ".gitattributes", ".gitignore", "README.md", "AGENTS.md", "agentflow/requirements.txt",
             "lsp/package.json", "lsp/package-lock.json",
-            "agentflow/windows-py314.lock", "Miao.cmd", "Miao-Install.cmd", "Miao-Google.cmd", "Miao-Voice.cmd", "Miao-Local-KB.cmd", "Miao-Pie.cmd", "Miao-TUI.cmd", "Miao-Both.cmd", "Miao-Search.cmd", "Miao-Search-Key.cmd",
+            "agentflow/windows-py314.lock", "Miao.cmd", "Miao-API.cmd", "Miao-Install.cmd", "Miao-Google.cmd", "Miao-Voice.cmd", "Miao-Local-KB.cmd", "Miao-Pie.cmd", "Miao-TUI.cmd", "Miao-Both.cmd", "Miao-Search.cmd", "Miao-Search-Key.cmd",
             "desktop/src/microphone.js", "desktop/Cargo.toml", "desktop/Cargo.lock", "desktop/build.rs", "desktop/build.py", "desktop/resource_check.py",
             "desktop/.gitignore", "desktop/package.json", "desktop/package-lock.json",
             "desktop/tauri.conf.json", "desktop/tsconfig.json", "desktop/index.html",

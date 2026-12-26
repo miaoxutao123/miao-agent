@@ -132,7 +132,7 @@ def main():
 
 @contextmanager
 def services(work, state, config, cfg, owner, port=8722, strata=False,
-             ssh=None, mcp=None, context_bytes=None, jobs=None, skills=None, context_tokens=None, cloud=False, catalog=None, demo_reason=None):
+             ssh=None, mcp=None, context_bytes=None, jobs=None, skills=None, context_tokens=None, cloud=False, catalog=None, demo_reason=None, profiles=None):
     gateway_url = "http://" + cfg["listen"]
     extra = ["--generations", str(cfg["max_inflight"] + cfg.get("max_queue", 0))]
     if catalog:
@@ -184,13 +184,15 @@ def services(work, state, config, cfg, owner, port=8722, strata=False,
                  if k in os.environ}
     for key in ("MIAO_APP_PYTHON","MIAO_BLENDER","ProgramFiles(x86)","ProgramData","APPDATA","COMSPEC"):
         if os.environ.get(key):toolchain[key]=os.environ[key]
+    if profiles:
+        toolchain["MIAO_QUICK_MODEL"] = cfg["roles"]["main"][0]
     if demo_reason:
         toolchain["MIAO_DEMO_REASON"]=demo_reason
     search = for_mcp(mcp, work)
     g = a = None
     try:
         g = launch([ROOT/"bin"/("miao-gateway"+EXE), "-config", config.resolve(),
-                    "-db", state/"gateway.db"], gateway_env, gateway_url)
+                    "-db", state/"gateway.db", *(["-profiles", profiles] if profiles else [])], gateway_env, gateway_url)
         a = launch([sys.executable, "-m", "miao.server", "--workspace", work,
                     "--db", state/"flow.db", "--project", cfg["clients"]["agent"]["project"], "--port", str(port),
                     "--gateway", gateway_url, "--runner", ROOT/"bin"/("miao-tools"+EXE), *extra],

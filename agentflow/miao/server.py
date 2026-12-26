@@ -446,6 +446,11 @@ def build_app(root, db, binary, url, project, gateway_token, daemon_token,
                 manage = data.get("self_manage", False)
                 local = repair or manage or self_management.parent_run(path["session"])
                 selector = data.get("role_or_model", "model:qwen4" if local else "role:code" if is_code else "role:main")
+                # Pin the user-selected default just like an explicit model so
+                # text-only connections never receive the agent tool catalog.
+                if mode == "single" and not local and selector == "role:main" and project == "gateway":
+                    if alias := os.getenv("MIAO_QUICK_MODEL"):
+                        selector = "model:" + alias
                 if not all(isinstance(v, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,96}", v)
                            for v in (path["session"], mid)):
                     raise ValueError()
