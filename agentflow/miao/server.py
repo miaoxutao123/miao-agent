@@ -81,8 +81,8 @@ def build_app(root, db, binary, url, project, gateway_token, daemon_token,
                 return await scene_model.scene(engine,prompt,seed)
             app.state.voice = voice_b7.VoiceSession()
             app.state.media = MediaService(db.resolve().with_suffix(".media"), gateway=engine.gateway,
-                                           scene_model=design if project=="strata" else None)
-            if project=="strata":
+                                           scene_model=design if project in ("strata","gateway") else None)
+            if project in ("strata","gateway"):
                 engine.capabilities.media = app.state.media
             app.state.library = library_b5.Library(db.resolve().with_suffix(".library-b5.sqlite3"))
             app.state.vectors = VectorService(db.resolve().with_suffix(".vectors-b6.sqlite3"),project,

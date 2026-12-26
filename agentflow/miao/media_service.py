@@ -17,7 +17,7 @@ MAX_IMPORT = 8 * 1024 * 1024
 PREVIEW = {"image/png", "image/jpeg", "image/gif", "audio/wav", "video/mp4"}
 PIE_IMAGE = "pie-image.v1"
 LABELS = {PIE_IMAGE: "云端图片 · pie-xian", "waveform.v1": "音频波形", "pattern.v1": "程序绘图 · 远山", "blender.v1": "Blender · 行星仪",
-          "comfyui.v1": "本机 ComfyUI · 扩散模型", "qwen-art.v1": "Qwen4 · 参数风景画"}
+          "comfyui.v1": "本机 ComfyUI · 扩散模型", "qwen-art.v1": "本机模型 · 参数风景画"}
 MARGIN = 512
 GPU_DISPLAY_SECONDS = 8
 
@@ -135,7 +135,7 @@ class MediaService:
             if key == "blender.v1" and not self.blender:
                 reason = "未找到独立 Blender"
             elif key == "qwen-art.v1" and self.model is None:
-                reason = "当前服务未接入本机 Qwen4"
+                reason = "当前服务未接入本机模型"
             elif key == "comfyui.v1":
                 if not self.comfy:
                     reason = "未配置本机 ComfyUI"

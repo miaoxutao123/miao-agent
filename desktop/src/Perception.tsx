@@ -53,10 +53,10 @@ function Ground({image,onPoint}:{image:string;onPoint:(point:Point|null)=>void})
       const {point,model}=await api<{point:Point|null;model:string}>('desktop/ground',
         {action:'locate',image,question:question.trim(),confirmed:true,protected:false})
       if(!live.current)return
-      if(model==='qwen4'&&Array.isArray(point)&&point.length===2&&point.every(n=>Number.isInteger(n)&&n>=0&&n<=1000)){
+      if(!!model&&Array.isArray(point)&&point.length===2&&point.every(n=>Number.isInteger(n)&&n>=0&&n<=1000)){
         onPoint(point);report('参考位置 · 左起 '+point[0]/10+'% · 顶部向下 '+point[1]/10+'%')
       }else report('未能可靠定位，请换一种描述。')
-    }catch{if(live.current)report('定位失败，请核对问题及本机 Qwen4 视觉服务。')}
+    }catch{if(live.current)report('定位失败，请核对问题及本机视觉模型。')}
     finally{if(live.current)wait(false)}
   }
   return <div className="res-card sense-ground">
@@ -67,7 +67,7 @@ function Ground({image,onPoint}:{image:string;onPoint:(point:Point|null)=>void})
         disabled={waiting} value={question} onChange={e=>{ask(e.target.value);confirm(false);onPoint(null);report('')}}/>
       {!review&&<button className="outline" disabled={!question.trim()||waiting} onClick={()=>confirm(true)}>{waiting?'定位中…':'核对本帧'}</button>}
     </div>
-    {review&&<div className="sense-warning">仅本次将上方这一帧画面和定位问题发送给本机 Qwen4。请确认不含敏感内容。
+    {review&&<div className="sense-warning">仅本次将上方这一帧画面和定位问题发送给本机模型。请确认不含敏感内容。
       <div className="row end"><button onClick={()=>confirm(false)}>取消</button>
       <button className="primary" onClick={locate}>允许本次定位</button></div></div>}
     {message&&<small role="status">{message}</small>}

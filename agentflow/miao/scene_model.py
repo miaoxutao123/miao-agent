@@ -1,6 +1,7 @@
 """Translate a landscape description into bounded parameters. No generated programs."""
 import json
 import math
+from . import local_model
 from .store import uid
 from .variables import detect
 
@@ -31,14 +32,15 @@ def parameters(text,seed):
 
 
 async def scene(engine,prompt,seed):
-    if not prompt.strip() or detect(prompt) or engine.gateway.project!="strata":
+    if not prompt.strip() or detect(prompt):
         raise ValueError("local non-sensitive prompts only")
     async with engine.generation_lock:
-        model=(await engine.gateway.info("models")).get("qwen4",{})
-        if model.get("local_strata") is not True:
-            raise ValueError("local model required")
+        selected, _ = await local_model.select(engine.gateway, legacy_project=True)
         messages=[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}]
-        answer,alias,usage=await engine.gateway.generate(uid(),"model:qwen4",messages,tools=[])
-        if alias!="qwen4" or answer.get("tool_calls"):
+        rid = uid()
+        if engine.gateway.project == "gateway":
+            await local_model.preflight(engine.gateway, selected, rid, messages)
+        answer,alias,_=await engine.gateway.generate(rid,"model:"+selected,messages,tools=[],local_only=True)
+        if alias != selected or answer.get("tool_calls"):
             raise ValueError("unexpected scene model")
         return parameters(answer["content"],seed)

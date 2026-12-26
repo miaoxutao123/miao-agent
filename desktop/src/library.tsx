@@ -94,7 +94,7 @@ export function Library({tick}:{tick:number}){
       <label className="row"><input type="checkbox" checked={semantic} onChange={e=>toggle(e.target.checked)}/>本机语义检索</label>
       {note&&<p role="status" className="good">{note}</p>}
       <div className="row spread res-count"><small>{list.value?.total||0} 条会话</small>
-        <small>{list.value?.mode==='local_qwen4'?'本机 Qwen4':search.q?'关键词检索':'最近导入'}</small></div>
+        <small>{list.value?.mode==='local_qwen4'?'本机模型':search.q?'关键词检索':'最近导入'}</small></div>
       <div className="library-results">
         {list.value?.items.map(row=><button key={row.id} className="res-entry" aria-pressed={row.id===id} onClick={()=>select({id:row.id,branch:row.branch})}>
           <b className="cut">{row.title||'未命名会话'}</b>

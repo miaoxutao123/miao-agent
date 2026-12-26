@@ -74,8 +74,8 @@ export function Media({tick,active}:{tick:number;active:boolean}){
     try{
       const r=await api<{model:string;note:string;verdict:'match'|'mismatch'|'uncertain'}>('media',{action:'review_image',id:job.id})
       const label={match:'符合要求',mismatch:'有明显差异',uncertain:'需人工核对'}[r.verdict]
-      report({output:job.output,message:'本机 Qwen4 · '+label+'。'+r.note})
-    }catch{report({output:job.output,message:'本机复核未完成，请检查 Strata 连接。图片已保留。'})}
+      report({output:job.output,message:'本机模型 · '+label+'。'+r.note})
+    }catch{report({output:job.output,message:'复核未完成，请检查模型连接。图片已保留。'})}
     finally{review('')}
   }
   async function save(){
@@ -123,7 +123,7 @@ export function Media({tick,active}:{tick:number;active:boolean}){
             <small className="cut">{j.model&&j.model+' · '}{j.id.slice(0,8)}{j.error==='provider_unconfirmed'?' · 供应商回执未确认，请先核对账单':j.error==='provider_rejected'?' · 供应商拒绝':''}{j.seed!=null&&' · 种子 '+j.seed}</small></div>
           <span className={j.state==='failed'?'risk':'good'}>{states[j.state]||j.state}</span>
           {working(j)&&<><progress max={100} value={j.progress||0}/><button disabled={busy} aria-label={'取消任务 '+j.id} onClick={()=>act({action:'cancel',id:j.id})}><Square/></button></>}
-          {j.output&&j.adapter==='pie-image.v1'&&<button disabled={!!reviewing} title="将图片和要求送往本机 Qwen4 比较" onClick={()=>compare(j)}>{reviewing===j.id?'复核中…':'本机复核'}</button>}
+          {j.output&&j.adapter==='pie-image.v1'&&<button disabled={!!reviewing} title="将图片和要求送往本机模型 比较" onClick={()=>compare(j)}>{reviewing===j.id?'复核中…':'本机复核'}</button>}
           {j.output&&<button onClick={()=>show(j.output!)}>查看结果</button>}
           {j.native&&<button onClick={()=>show(j.native!)}>源文件</button>}
         </div>)}
@@ -134,7 +134,7 @@ export function Media({tick,active}:{tick:number;active:boolean}){
       <label>生成方式<select value={engine?.id||''} onChange={e=>setAdapter(e.target.value)}>{adapters.map(a=>
         <option key={a.id} value={a.id}>{a.label}{a.available?'':' · 不可用'}</option>)}</select></label>
       {engine&&<p className="res-help">{engine.reason||({'pattern.v1':'使用数学图案绘图，可设置种子复现。','blender.v1':'使用本机 Blender 生成几何场景、图像与源文件。',
-        'waveform.v1':'从本机 WAV 文件绘制波形。','qwen-art.v1':'本机 Qwen4 解读描述，按场景参数绘制风景。','comfyui.v1':'使用本机已配置的 ComfyUI 工作流。'} as Record<string,string>)[engine.id]}</p>}
+        'waveform.v1':'从本机 WAV 文件绘制波形。','qwen-art.v1':'本机模型 解读描述，按场景参数绘制风景。','comfyui.v1':'使用本机已配置的 ComfyUI 工作流。'} as Record<string,string>)[engine.id]}</p>}
       {needsPrompt&&<label>画面描述<textarea maxLength={512} placeholder="例如，暮色中的松林与远山" autoComplete="off" spellCheck={false} value={prompt} onChange={e=>type(e.target.value)}/></label>}
       {external?<><label>图片模型<select value={model} onChange={e=>setImageModel(e.target.value)}>{engine.models?.map(m=><option key={m}>{m}</option>)}</select></label>
         <label className="row"><input type="checkbox" checked={confirm} onChange={e=>approve(e.target.checked)}/>允许将上方描述发给 pie-xian 生成一张图片，可能产生费用。</label></>:engine?.input_mime?<label>输入素材<select value={audio?.id||''} onChange={e=>choose(e.target.value)}>

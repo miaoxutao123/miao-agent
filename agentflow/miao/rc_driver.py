@@ -69,7 +69,7 @@ async def request(gateway,alias,system,payload,receipt):
     messages=[{"role":"system","content":system},
               {"role":"user","content":json.dumps(payload,ensure_ascii=False,separators=(",",":"))}]
     selector="model:"+alias
-    local=alias=="qwen4"
+    local=getattr(gateway,"project",None)=="gateway" or alias=="qwen4"
     trace={"id":rid,"model":alias,"status":"dispatched"}
     receipt["calls"].append(trace)
     start=time.monotonic()
@@ -90,6 +90,9 @@ async def request(gateway,alias,system,payload,receipt):
 
 async def decide(gateway,job,workspace):
     agent="qwen4"
+    if getattr(gateway,"project",None)=="gateway":
+        from .local_model import select
+        agent,_=await select(gateway)
     if job["mode"]=="team" and job["steps"]:
         agent="gpt-6.2-sol"
     sys=SYSTEM+"\n".join(SCHEMAS[a] for a in sorted(workspace.apps))

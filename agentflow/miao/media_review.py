@@ -2,9 +2,9 @@
 import base64
 import json
 from uuid import uuid4
-import httpx
 
 from .clients import GatewayFailure
+from . import local_model
 from .variables import detect
 
 
@@ -22,23 +22,17 @@ async def vision(gateway,system,prompt,images):
     if (gateway is None or sum(len(raw) for _,raw in images)>8*1024*1024
             or any(mime not in ("image/png","image/jpeg") for mime,_ in images)):
         raise ValueError("unsupported image")
-    try:
-        model = (await gateway.info("models")).get("qwen4", {})
-    except httpx.HTTPError as exc:
-        raise GatewayFailure("not_connected") from exc
-    if (model.get("local_strata") is not True or model.get("local_endpoint") is not True
-            or model.get("via_proxy") or "image" not in model.get("input_modalities", [])):
-        raise ValueError("local Strata vision model required")
+    selected, model = await local_model.select(gateway, vision=True)
     parts=[{"type":"image_url","image_url":{"url":f"data:{mime};base64,"+base64.b64encode(raw).decode("ascii")}}
            for mime,raw in images]
     messages=[{"role":"system","content":system},
               {"role":"user","content":parts+[{"type":"text","text":"原始要求\n"+prompt}]}]
     rid=uuid4().hex
-    if model.get("price") is not None:
-        await gateway.measure(rid,"model:qwen4",messages,[],local_only=True)
-    answer, alias, _ = await gateway.generate(rid, "model:qwen4", messages, tools=[],
+    if getattr(gateway, "project", None) == "gateway" or model.get("price") is not None:
+        await local_model.preflight(gateway, selected, rid, messages)
+    answer, alias, _ = await gateway.generate(rid, "model:" + selected, messages, tools=[],
                                               local_only=True, priority="review")
-    if alias != "qwen4" or answer.get("tool_calls"):
+    if alias != selected or answer.get("tool_calls"):
         raise GatewayFailure("invalid_reply")
     return answer,alias
 

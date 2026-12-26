@@ -6,6 +6,7 @@ import zlib
 from uuid import uuid4
 
 from .clients import GatewayFailure
+from . import local_model
 from .variables import detect
 
 PREFIX = "data:image/png;base64,"
@@ -52,21 +53,16 @@ async def locate(gateway, data):
     if not isinstance(question, str) or not 1 <= len(question.strip()) <= 240 or detect(question) or "{{secret:" in question:
         raise ValueError("invalid question")
     check_frame(data["image"])
-    spec = (await gateway.info("models")).get("qwen4", {})
-    if (spec.get("local_strata") is not True or spec.get("local_endpoint") is not True
-            or spec.get("via_proxy") is not False or "image" not in spec.get("input_modalities", [])):
-        raise GatewayFailure("local_model_required")
+    selected, _ = await local_model.select(gateway, vision=True, strict_proxy=True)
     prompt = (f"Find the center of {question.strip()} in this image. "
               "Use [x,y] with both coordinates normalized to 0..1000, measured from the top left. "
               "Output only the integer pair [x,y]. If uncertain output [].")
     messages = [dict(role="user", content=[dict(type="image_url", image_url=dict(url=data["image"])),
                                            dict(type="text", text=prompt)])]
     rid = uuid4().hex
-    quote = await gateway.measure(rid, "model:qwen4", messages, [], local_only=True)
-    if quote["model"] != "qwen4" or quote["input_tokens"] + quote["max_output_tokens"] > quote["window_tokens"]:
-        raise GatewayFailure("context_limit")
-    answer, model, _ = await gateway.generate(rid, "model:qwen4", messages, tools=[], local_only=True)
-    if model != "qwen4" or answer.get("tool_calls") or not isinstance(answer.get("content"), str):
+    await local_model.preflight(gateway, selected, rid, messages)
+    answer, model, _ = await gateway.generate(rid, "model:" + selected, messages, tools=[], local_only=True)
+    if model != selected or answer.get("tool_calls") or not isinstance(answer.get("content"), str):
         raise GatewayFailure("invalid_reply")
     match = re.fullmatch(r"\[\s*([0-9]{1,4})\s*,\s*([0-9]{1,4})\s*\]", answer["content"].strip())
     point = list(map(int, match.groups())) if match else []

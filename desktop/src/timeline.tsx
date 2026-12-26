@@ -119,7 +119,7 @@ function Review({run,op,onVote,busy,tree}:{run:Run;op:Approval;tree?:string;onVo
       <span className="method">{name}</span>
       <span>{plugin?'MCP · 单次授权':binding?.source_run?'主工作区':binding?.parallel_group?'整合工作树':tree?'隔离副本':args.target||'本机'}</span>
     </div>
-    {name==='create_landscape'&&<div className="plugin-scope"><b>本机 Qwen4 · 参数风景画</b>
+    {name==='create_landscape'&&<div className="plugin-scope"><b>本机模型 · 参数风景画</b>
       <p>仅批准本次生成。宿主将提交以下描述，完成后可在「媒体工作台」预览和导出 PNG。</p></div>}
     {name==='activate_capability'&&<p>只在本轮启用所列能力。后续实际操作仍按各自规则审批。</p>}
     {plugin&&<section className="plugin-scope" aria-label="插件授权范围">

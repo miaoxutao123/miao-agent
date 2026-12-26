@@ -84,7 +84,7 @@ export function DesktopActions({ticket,controls,selected,focus,onRunning,onProgr
       if(suggestions.length)focus(suggestions[0].id)
       else tell(result.reason==='ambiguous'?'有同名控件，请按位置手动添加。':result.reason==='requires_fill'?
         '选择一个空白字段，紧接着添加预览操作。':'未找到完整可执行的方案，请核对当前状态。')
-    }catch{if(active===counter.current)tell('未生成计划。请检查本机 Strata 服务、控件名称和输入内容。')}
+    }catch{if(active===counter.current)tell('未生成计划。请检查模型连接、控件名称和输入内容。')}
     finally{if(active===counter.current)pending(false)}
   }
   async function execute(){
@@ -120,7 +120,7 @@ export function DesktopActions({ticket,controls,selected,focus,onRunning,onProgr
           value={goal} disabled={loading} maxLength={320} onChange={e=>{edit(e.target.value);plan([]);tell('')}}/>
         <button className="outline" onClick={propose} disabled={!goal.trim()||loading||eligible.length>100}><WandSparkles/>{loading?'规划中…':'本机规划'}</button>
       </div>
-      <small>{eligible.length>100?'超过 100 个候选，请按位置手动添加。':'Qwen4 仅接收目标和可操作控件的名称、类型、状态与编号。'}也可从左侧直接选取。</small>
+      <small>{eligible.length>100?'超过 100 个候选，请按位置手动添加。':'本机模型仅接收目标和可操作控件的名称、类型、状态与编号。'}也可从左侧直接选取。</small>
       {addable&&selected?.action&&<button className="outline d8-add" disabled={loading||steps.length>=5||preview>=0||
         selected.action==='preview'&&steps.at(-1)?.action!=='fill'}
         onClick={()=>{plan([...steps,{id:selected.id,action:selected.action!}]);tell('')}}><Plus/>{verbs[selected.action]}「{selected.name}」</button>}

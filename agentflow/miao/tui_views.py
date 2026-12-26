@@ -190,7 +190,7 @@ def plugin_scope(body):
 def approval_text(op, events=()):
     body = op["body"]
     if body["name"] == "create_landscape":
-        text = Text("本机 Qwen4 · 参数风景画  /  仅批准本次生成\n", GOLD)
+        text = Text("本机模型 · 参数风景画  /  仅批准本次生成\n", GOLD)
         text.append("宿主将提交以下描述，完成后可在桌面端「媒体工作台」预览和导出 PNG。\n\n")
         text.append("画面描述  ", MINT).append(dump(body["arguments"].get("prompt")))
         return text.append(f"\n\n操作  {op['id']}\n指纹  {op['fingerprint']}\n", GRAY)

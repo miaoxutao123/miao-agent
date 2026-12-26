@@ -4,6 +4,7 @@ import json
 from uuid import uuid4
 
 from .clients import GatewayFailure
+from . import local_model
 from .variables import detect
 
 
@@ -56,10 +57,7 @@ async def plan(gateway,data):
              goal in ("填写 "+c["name"].casefold(), "填写"+c["name"].casefold(), "fill "+c["name"].casefold())]
     if len(literal)==1:
         return {"model":None,"steps":[{"id":literal[0],"action":"fill"}],"reason":"exact_field"}
-    catalog=await gateway.info("models")
-    spec=catalog.get("qwen4",{})
-    if spec.get("local_strata") is not True or spec.get("local_endpoint") is not True or spec.get("via_proxy"):
-        raise GatewayFailure("local_model_required")
+    selected, _ = await local_model.select(gateway)
     prompt=json.dumps({"controls":list(items.values()),"goal":data["goal"]},ensure_ascii=False,separators=(",",":"))
     system=SYSTEM
     if any(row["action"]=="fill" for row in items.values()):
@@ -68,11 +66,9 @@ async def plan(gateway,data):
                  "点击已列出的预览按钮就是执行 preview。先匹配字段和动作，再依次返回编号。")
     messages=[{"role":"system","content":system},{"role":"user","content":prompt}]
     rid=uuid4().hex
-    quote=await gateway.measure(rid,"model:qwen4",messages,[],local_only=True)
-    if quote["model"]!="qwen4" or quote["input_tokens"]+quote["max_output_tokens"]>quote["window_tokens"]:
-        raise GatewayFailure("context_limit")
-    result,alias,_=await gateway.generate(rid,"model:qwen4",messages,tools=[],local_only=True)
-    if alias!="qwen4" or result.get("tool_calls"):
+    await local_model.preflight(gateway, selected, rid, messages)
+    result,alias,_=await gateway.generate(rid,"model:"+selected,messages,tools=[],local_only=True)
+    if alias != selected or result.get("tool_calls"):
         raise GatewayFailure("invalid_reply")
     try:
         ids=json.loads(result["content"].strip().removeprefix("```json").removesuffix("```"))

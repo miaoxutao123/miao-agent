@@ -153,7 +153,7 @@ async def _media_job(app, jobs, names):
     if reviewable:
         if job.get("warning") == "size_mismatch":
             detail.append(f"\n尺寸不符  ·  实际 {job['width']} × {job['height']}，请求 1024 × 1024。\n", GOLD)
-        detail.append("\n可让本机 Qwen4 只读核对提示词与原图。不会重新出图。", GRAY)
+        detail.append("\n可让本机模型 只读核对提示词与原图。不会重新出图。", GRAY)
     elif job["adapter"] == "pie-image.v1":
         detail.append("\n已发往外部的请求可能仍会计费。请先核对任务和账单。", GOLD)
     action = "取消此任务" if active else "本机复核" if reviewable else None
@@ -165,7 +165,7 @@ async def _media_job(app, jobs, names):
         report = await app.request("media", dict(action="review_image", id=job["id"]))
         if report:
             verdict = {"match":"符合描述", "mismatch":"内容不符", "uncertain":"暂时无法判断"}
-            result = Text(verdict[report["verdict"]] + "  ·  本机 Qwen4\n\n", MINT)
+            result = Text(verdict[report["verdict"]] + "  ·  本机模型\n\n", MINT)
             result.append(plain(report["note"]))
             result.append("\n\n仅供人工核对。未触发审批或生成。", GRAY)
             await app.push_screen_wait(Details("图片内容复核", result))
@@ -220,21 +220,21 @@ async def _image_assist(app,action,assets):
     ids=[]
     for label in labels:
         rows=[(f"{a.get('label') or a['mime']}  ·  {a['id'][6:22]}",key) for key,a in images.items() if key not in ids]
-        key=await app.push_screen_wait(Picker("选择图片 "+label+"  ·  本机 Qwen4",rows))
+        key=await app.push_screen_wait(Picker("选择图片 "+label+"  ·  本机模型",rows))
         if not key:
             return
         ids.append(key)
     if sum(images[key].get("size",0) for key in ids)>8*1024*1024:
         app.notify("两张图合计不得超过 8 MiB。",severity="warning")
         return
-    goal=await app.push_screen_wait(ImagePrompt("本机 Qwen4",local=True))
+    goal=await app.push_screen_wait(ImagePrompt("本机模型",local=True))
     if not goal:
         return
     inspection=await app.request("variables/inspect",{"text":goal})
     if not inspection or inspection.get("matches")!=[] or "{{secret:" in goal:
         app.notify("画面目标未通过敏感信息检查，未提交。",severity="warning")
         return
-    info=Text("只把本次所选图片和目标交给本机 Qwen4，不发往云端。\n",GRAY)
+    info=Text("只把本次所选图片和目标交给本机模型，不发往云端。\n",GRAY)
     for label,key in zip(labels,ids):
         info.append(plain(f"\n{label}  ·  {images[key].get('label','')}\n{key}\n"),MINT)
     info.append("\n画面目标\n",GOLD).append(plain(goal))
@@ -242,7 +242,7 @@ async def _image_assist(app,action,assets):
     if not await app.push_screen_wait(Details("核对本机素材",info,confirm=task)):
         return
     result=await app.request("media",dict(action=action,goal=goal,ids=ids))
-    if not result or result.get("model")!="qwen4" or result.get("ids")!=ids:
+    if not result or not result.get("model") or result.get("ids")!=ids:
         app.notify("未取得匹配的本机复核结果。",severity="warning")
         return
     if action=="prepare_variants":

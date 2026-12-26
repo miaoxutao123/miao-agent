@@ -26,7 +26,7 @@ export function Creative({items,current,budget,changed,adopt,initial}:{
     try{
       const ids=pair?[current.id,b.id]:[current.id]
       show(await api<Reply>('media',{action,ids,goal:goal.trim()}))
-    }catch{notify('无法完成本机分析。请核对 Strata、目标和素材大小。')}
+    }catch{notify('分析未完成。请核对模型连接、目标和素材大小。')}
     finally{lock(false)}
   }
   const invalid=cap===''?budget?.limit==null:!/^\d+$/.test(cap)||Number(cap)>10000
@@ -48,7 +48,7 @@ export function Creative({items,current,budget,changed,adopt,initial}:{
       <button className="outline" onClick={changeLimit} disabled={waiting||invalid}>{confirmClear?'确认解除上限':'保存次数上限'}</button>
     </details>}
     {primary&&<details><summary>本机改写与图片比选</summary>
-      <p className="res-help">当前预览为 A。仅在本机 Qwen4 中核对，不会触发生成。</p>
+      <p className="res-help">当前预览为 A。仅在本机模型 中核对，不会触发生成。</p>
       <label>创作目标<textarea rows={3} maxLength={512} value={goal} disabled={waiting}
         placeholder="例如，主体应为白色折纸猫" onChange={e=>edit(e.target.value)}/></label>
       {initial&&<button disabled={waiting} onClick={()=>edit(initial)}>使用原始要求</button>}

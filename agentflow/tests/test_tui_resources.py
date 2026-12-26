@@ -86,5 +86,5 @@ class Resources(unittest.IsolatedAsyncioTestCase):
     def test_media_permission(self):
         details = str(approval_text(dict(id="op",fingerprint="123",
             body=dict(name="create_landscape",arguments={"prompt":"日出与雾松"}))))
-        for text in ("本机 Qwen4","仅批准本次生成","日出与雾松","媒体工作台"):
+        for text in ("本机模型","仅批准本次生成","日出与雾松","媒体工作台"):
             self.assertIn(text,details)

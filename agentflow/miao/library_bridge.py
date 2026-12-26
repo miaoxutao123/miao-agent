@@ -3,8 +3,7 @@ import re
 import unicodedata
 from uuid import uuid4
 
-import httpx
-
+from . import local_model
 from .clients import GatewayFailure, encode
 from .variables import detect
 
@@ -115,18 +114,15 @@ async def continue_chat(gateway, data, scrub):
 
 async def local_answer(gateway, system, content, redact):
     """Refresh locality for each tool-free request before sending even a search query."""
-    if gateway.project != "strata":
-        raise ValueError("expected a local project")
-    try:
-        catalog = await gateway.info("models")
-    except httpx.HTTPError as exc:
-        raise GatewayFailure("not_connected") from exc
-    model = catalog.get("qwen4") if isinstance(catalog, dict) else None
-    if not isinstance(model, dict) or model.get("local_strata") is not True:
-        raise ValueError("expected local Qwen4")
+    selected, _ = await local_model.select(gateway, legacy_project=True)
     messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
-    result, alias, _ = await gateway.generate(uuid4().hex, "model:qwen4", messages, tools=[])
-    if (alias != "qwen4" or result.get("role") != "assistant" or result.get("tool_calls")
+    rid = uuid4().hex
+    quick = gateway.project == "gateway"
+    if quick:
+        await local_model.preflight(gateway, selected, rid, messages)
+    result, alias, _ = await gateway.generate(rid, "model:" + selected, messages, tools=[],
+                                               **({"local_only": True} if quick else {}))
+    if (alias != selected or result.get("role") != "assistant" or result.get("tool_calls")
             or result.get("function_call")):
         raise GatewayFailure("invalid_reply")
     return {"answer": _field(result.get("content"), 32768, redact), "model": alias}

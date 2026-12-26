@@ -115,7 +115,7 @@ def review_text(view, events, usage, group=None, manual=False):
         elif pending["body"]["name"] == "variable_request":
             report.append(variable_scope(pending["body"]))
         elif pending["body"]["name"] == "create_landscape":
-            report.append("本机 Qwen4 · 参数风景画  /  仅本次生成\n", GOLD)
+            report.append("本机模型 · 参数风景画  /  仅本次生成\n", GOLD)
             report.append("画面描述  " + plain(pending["body"]["arguments"].get("prompt")) + "\n")
         if current:
             report.append(plain(current["reason"]) + "\n")

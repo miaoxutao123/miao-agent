@@ -141,7 +141,7 @@ try{
   assert(await button('复核中…').isDisabled())
   assert.deepEqual(await calls('review_image'),[{action:'review_image',id}])
   await page.evaluate(()=>window.releaseReview())
-  await panel.getByText(/本机 Qwen4 · 有明显差异。实际为矩形色块。/).waitFor()
+  await panel.getByText(/本机模型 · 有明显差异。实际为矩形色块。/).waitFor()
   await unapproved()
   assert.deepEqual(await calls('submit'),sent)
   for(const width of [640,760,1260]){
