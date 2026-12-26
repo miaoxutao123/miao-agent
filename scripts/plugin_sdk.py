@@ -183,6 +183,8 @@ def main():
             sub.add_argument("--replace", action="store_true", help="replace existing mcp.json")
         elif action == "probe":
             sub.add_argument("--trust", action="store_true", required=True, help="start this reviewed local program")
+    commands.add_parser("page-demo", help="emit a declarative page example")
+    commands.add_parser("page-check", help="validate a page or plugin manifest from stdin")
     commands.add_parser("memory-demo", help="emit a synthetic memory proposal")
     commands.add_parser("transfer-demo",help="emit a synthetic portable memory bundle")
     commands.add_parser("transfer-check",help="verify a local bundle on stdin without submitting it")
@@ -212,7 +214,10 @@ def main():
         if args.cmd == "serve":
             asyncio.run(sdk.serve(Path.cwd(), args.digest))
             return
-        if args.cmd == "memory-demo":
+        if args.cmd in ("page-demo","page-check"):
+            from miao.plugin_pages import EXAMPLE, pages
+            result = EXAMPLE if args.cmd=="page-demo" else {"pages":pages(json.loads(sys.stdin.buffer.read(512*1024)))}
+        elif args.cmd == "memory-demo":
             result = sdk.memory("deployment", "Deploy the demo to the violet test cluster.")
         elif args.cmd == "transfer-demo":
             from miao.recall_rc import bundle

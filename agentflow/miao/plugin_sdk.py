@@ -53,7 +53,10 @@ def _local_schema(value):
 
 def validate(manifest):
     """Check a manifest without importing the plugin or resolving remote resources."""
-    if not isinstance(manifest, dict) or set(manifest) != {"schema", "name", "version", "tools"}:
+    if isinstance(manifest, dict) and "pages" in manifest:
+        from .plugin_pages import pages
+        pages(manifest)
+    if not isinstance(manifest, dict) or set(manifest) - {"pages"} != {"schema", "name", "version", "tools"}:
         raise ValueError("expected schema, name, version and tools")
     name, version, tools = (manifest[k] for k in ("name", "version", "tools"))
     if manifest["schema"] != FORMAT or not isinstance(name, str) or not NAME.fullmatch(name):
