@@ -1,0 +1,46 @@
+namespace tiles
+
+fn limit(n: i64, hi: i64) -> i64 {
+    if n < 0 { 0 } else if n > hi { hi } else { n }
+}
+
+fn write_word(mut out: std.bytes.Bytes, value: i64) {
+    out.push_byte((value >> 8).to_u8())
+    out.push_byte((value & 255).to_u8())
+}
+
+fn adjust(r: i64, g: i64, b: i64, bias: i64) -> i64 {
+    let packed = rgb_ycc(r, g, b)
+    let luma = limit((packed >> 16) + bias, 255)
+    ycc_rgb(luma, (packed >> 8) & 255, packed & 255)
+}
+
+pub fn render(src: [u8], start: u64, mut out: std.bytes.Bytes) {
+    let year = src[start].to_i64() * 256 + src[start + 1].to_i64()
+    let day = year_day(year, src[start + 2].to_i64(), src[start + 3].to_i64())
+    let x0 = src[start + 4].to_i64() - 64
+    let y0 = src[start + 5].to_i64() - 64
+    let x1 = src[start + 6].to_i64() - 64
+    let y1 = src[start + 7].to_i64() - 64
+    let area = intersection_area(0, 0, 128, 96, x0, y0, x1, y1)
+    write_word(mut out, day)
+    write_word(mut out, area)
+    if area == 0 { return }
+    let left = limit(if x0 < x1 { x0 } else { x1 }, 128)
+    let top = limit(if y0 < y1 { y0 } else { y1 }, 96)
+    let right = limit(if x0 > x1 { x0 } else { x1 }, 128)
+    let bottom = limit(if y0 > y1 { y0 } else { y1 }, 96)
+    let bias = day % 63 - 31
+    let y = top
+    while y < bottom {
+        let x = left
+        while x < right {
+            let i = start + 8 + (y * 128 + x).to_u64() * 3
+            let rgb = adjust(src[i].to_i64(), src[i + 1].to_i64(), src[i + 2].to_i64(), bias)
+            out.push_byte((rgb >> 16).to_u8())
+            write_word(mut out, rgb & 65535)
+            x += 1
+        }
+        y += 1
+    }
+}

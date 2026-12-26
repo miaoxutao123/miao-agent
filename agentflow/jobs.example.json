@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "python_info": {
+      "command": "{python}",
+      "args": ["-I", "-S", "--version"],
+      "timeout_ms": 10000
+    }
+  }
+}

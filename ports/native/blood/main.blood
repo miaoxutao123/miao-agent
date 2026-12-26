@@ -1,0 +1,16 @@
+namespace tiles
+
+pub fn main() -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let data = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut data)? > 0 {}
+    let stride: u64 = 8 + 128 * 96 * 3
+    if data.len() % stride != 0 { return 2 }
+    let out = std.bytes.Bytes.with_capacity(data.len())
+    let start: u64 = 0
+    while start < data.len() {
+        render(data, start, mut out)
+        start += stride
+    }
+    std.sys.Stdio.write_out(out)?
+    0
+}

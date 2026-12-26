@@ -1,0 +1,59 @@
+name: miao-check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: gateway/go.mod
+          cache-dependency-path: gateway/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --prefix lsp --ignore-scripts --no-fund --no-audit
+      - run: npm ci --prefix desktop --ignore-scripts --no-fund --no-audit
+      - run: npm run build --prefix desktop
+      - run: python -B scripts/notices.py
+      - run: rustup show
+      - run: python -m pip install -r agentflow/requirements.txt
+      - run: python scripts/build.py
+      - run: python scripts/first_launch_check.py
+      - run: python scripts/check.py
+      - name: Recover an edit and a test after abrupt daemon exits
+        run: python scripts/checkpoint_crash_check.py
+      - run: python scripts/quality_check.py --output .runtime/quality-offline.json
+      - name: Exercise pinned Python, Go and Rust source regressions
+        run: python scripts/engineering_check.py --output .runtime/engineering-offline.json --html .runtime/engineering-offline.html
+      - name: Replay historical repository fixes and check blinded review fixtures
+        run: python scripts/repository_check.py --output .runtime/repository-offline.json --html .runtime/repository-offline.html
+      - name: Verify both files in TOMLKit table ownership repair
+        run: python scripts/multifile_check.py --case tomlkit_tables --output .runtime/tomlkit-tables.json --html .runtime/tomlkit-tables.html
+      - name: Verify both files in TOML encoder and decoder repair
+        run: python scripts/multifile_check.py --case toml_codec --output .runtime/toml-codec.json --html .runtime/toml-codec.html
+      - name: Replay blind and guided upstream Python and Go repairs
+        run: python scripts/discovery_check.py --paired --output .runtime/discovery-offline.json --html .runtime/discovery-offline.html
+      - name: Compare isolated repair candidates
+        run: python scripts/candidate_check.py --case pointer_index --count 3 --output .runtime/candidate-offline.json --html .runtime/candidate-offline.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-${{ matrix.os }}
+          path: |
+            .runtime/quality-offline.json
+            .runtime/engineering-offline.json
+            .runtime/engineering-offline.html
+            .runtime/repository-offline.json
+            .runtime/repository-offline.html
+            .runtime/tomlkit-tables.*
+            .runtime/toml-codec.*
+            .runtime/discovery-offline.*

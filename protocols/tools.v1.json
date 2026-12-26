@@ -1,0 +1,257 @@
+[
+  {
+    "name": "read_file",
+    "description": "读取相对路径 UTF-8 文本，offset 是从 0 开始的行号，limit 至多 200。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "glob",
+    "description": "按文件名列出相对路径，最多 30 项。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "description": "文件路径通配符。*.py 只查根目录，**/*.py 递归查找。"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "grep",
+    "description": "搜索文件内容，至多 30 条。全工作区搜索时只传 query。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "在文件内容中查找的字面文本。"
+        },
+        "pattern": {
+          "type": "string",
+          "description": "可选的文件路径通配符，例如 **/*.py。未限定文件类型或目录时省略。"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "write_file",
+    "description": "仅创建新文件，父目录须已存在。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "apply_patch",
+    "description": "将唯一匹配的 old 替换为 new，expected_sha256 来自 read_file。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "expected_sha256": {
+          "type": "string"
+        },
+        "old": {
+          "type": "string"
+        },
+        "new": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "expected_sha256",
+        "old",
+        "new"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "exec_shell",
+    "description": "仅用于查询 Python 版本。不能执行脚本、运行测试或验证代码修改。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "description": "唯一可用值为 python_version。"
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "bg_start",
+    "description": "应用户要求启动后台任务，返回 job_id。仅限以下预设。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "description": "demo_count 短计数、demo_long 长等待、python_syntax 检查工作区根目录 Python 文件语法。"
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "bg_status",
+    "description": "查询后台任务状态、退出码和输出尾部。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "bg_kill",
+    "description": "终止指定后台任务。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "job_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "git_status",
+    "description": "查看当前仓库分支、暂存、工作区和未跟踪文件。",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "git_diff",
+    "description": "查看当前仓库已暂存和未暂存的文本差异。",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "edit_files",
+    "description": "一批修改多个文件，每个文件仅一条替换。全部预检后一起执行。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "edits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "old": {
+                "type": "string",
+                "description": "原文中唯一匹配的完整片段。创建文件时填空串。"
+              },
+              "new": {
+                "type": "string",
+                "description": "替换后的完整片段或新文件内容。"
+              },
+              "expected_sha256": {
+                "type": "string",
+                "description": "已在本轮读取的文件填 read，由服务绑定读取版本。创建文件填 new。"
+              }
+            },
+            "required": [
+              "path",
+              "old",
+              "new",
+              "expected_sha256"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "edits"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "rollback_changes",
+    "description": "按变更编号撤销本批修改，文件版本必须仍匹配。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "change_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "change_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

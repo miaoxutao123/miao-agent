@@ -1,0 +1,29 @@
+dialog.secret-sheet{width:min(94vw,554px);max-height:90dvh;padding:22px 24px;box-shadow:0 18px 65px #101c1830;overflow-wrap:anywhere}
+.secret-sheet[open]{display:flex;flex-direction:column}
+.secret-sheet::backdrop{backdrop-filter:blur(4px)}
+.secret-mark{background:var(--selected);color:var(--green);display:grid;place-items:center;width:42px;height:42px;border-radius:14px}
+.secret-mark svg{width:23px;height:23px}
+.secret-sheet h2{font-size:18px;margin:0;line-height:1.4}
+.secret-sheet>p{font-size:13px;color:var(--muted);margin:14px 0}
+.secret-list{overflow:auto;scrollbar-width:thin}
+.secret-item{padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.secret-item+.secret-item{margin-top:12px}
+.secret-item>.row:first-child{color:var(--green);font-size:13px}
+.secret-name{display:flex;align-items:center;gap:12px;font-size:13px;margin:12px 0}
+.secret-name input{flex:1;border:1px solid var(--line);background:var(--paper);padding:8px 10px;border-radius:8px;font:14px/1.4 var(--mono)}
+.secret-name input:focus{border-color:var(--green)}
+.secret-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.secret-options button{border:1px solid var(--line);text-align:left;gap:8px;padding:9px 8px}
+.secret-options button[aria-pressed=true]{border-color:var(--green)}
+.secret-options small{display:block;font-weight:400;line-height:1.4;margin-top:2px}
+.secret-sheet .risk{color:var(--red)}
+.secret-options .risk[aria-pressed=true]{background:var(--wash);border-color:currentColor}
+.secret-warning{color:var(--warning);border-radius:9px;border:1px solid var(--rule);background:var(--wash);padding:10px 12px;margin-top:14px}
+.secret-warning input{accent-color:var(--green)}
+.secret-ref{display:flex;align-items:center;gap:6px;margin-top:13px;font-size:12px;color:var(--muted)}
+.secret-ref svg{width:14px}
+.secret-sheet code{font:13px/1.55 var(--mono);color:var(--green)}
+.secret-actions{margin-top:18px}
+.secret-actions button.danger{background:#ab3832}
+.secret-actions button.danger:hover{background:#8d2e29}
+@media(max-width:490px){.secret-options{grid-template-columns:1fr}.secret-ref{display:block}dialog.secret-sheet{padding:16px}}

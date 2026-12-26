@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "blender": {
+      "command": "{python}",
+      "args": ["-I", "examples/blender_mcp.py", "--workspace", "{workspace}"],
+      "tools": ["inspect_scene"]
+    }
+  }
+}

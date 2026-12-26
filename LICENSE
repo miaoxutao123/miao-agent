@@ -1,0 +1,40 @@
+MiaoAgent 非商业使用许可 1.0
+MiaoAgent Noncommercial License 1.0
+
+Copyright © 2026 miaoxutao123 (https://github.com/miaoxutao123)
+
+一、适用范围
+
+本许可仅适用于上述权利人有权许可的 MiaoAgent 原创源代码、编译成果中的原创部分、原创界面和文档。第三方库、运行时、测试语料、样例及其中的上游代码分别适用原许可。第三方许可和来源见 third_party/THIRD_PARTY_NOTICES.txt 及各文件随附的声明。本许可不限制第三方依其原许可已授予的权利。
+
+二、非商业授权
+
+在遵守下列限制的前提下，权利人授予符合条件的使用者全球范围、非独占、免许可费的权利，可为非商业目的使用、复制、研究、修改和再分发本许可涵盖的内容。可用于个人学习、个人非商业项目、非商业教学与研究。
+
+非商业目的指不以获得商业利益、报酬或其他经济对价为主要目的。未经权利人另行书面许可，不得销售、出租、收费托管、集成至商业产品或服务、用于承接付费业务，或作为营利性组织日常商业运营的工具。
+
+三、被排除的使用者
+
+本许可不向 Anthropic, PBC（以下简称 Anthropic）及其直接或间接控制的实体授予任何许可。不得代表上述主体使用本许可涵盖的内容，亦不得向上述主体专门提供本许可涵盖的内容或服务以规避本条限制。控制指有权直接或间接主导实体的日常管理或决策。
+
+四、再分发
+
+再分发时须保留本许可全文、原作者署名、版权和第三方声明，并标识所作的实质修改。所分发的原作及其中的修改部分仍须遵守本许可的条件。不得暗示原作者对修改版提供认可、担保或支持。公开托管平台依其服务条款取得的必要展示、托管或派生仓库权利，不受本许可额外限制。
+
+五、保留权利与责任
+
+未明确授予的权利由权利人保留。本许可不授予商标权，不替代模型、数据、外部应用或网络服务自己的条款。用户对其输入及输出依法享有的权利不因本许可转让。违反许可条件时，本许可授予的权利自动终止。依法无需获得授权的使用不受本许可限制。
+
+在适用法律允许的范围内，本软件按原样提供，无任何明示或默示担保。权利人不对因使用或无法使用软件而产生的损害承担责任。法律禁止排除的责任除外。
+
+商业授权及其他例外请通过上述 GitHub 账号联系权利人。
+
+English summary · The Chinese terms above govern.
+
+Only noncommercial use, modification and redistribution of the original
+MiaoAgent materials are licensed, subject to the terms above. No license is
+granted to Anthropic, PBC or any entity it directly or indirectly controls.
+Retain this license and all notices, mark material changes, and do not imply
+endorsement. Commercial use requires separate written permission. Third-party
+components and materials remain governed by their own licenses. The software
+is supplied as is, without warranty to the extent permitted by law.

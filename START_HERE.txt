@@ -1,0 +1,26 @@
+MiaoAgent 1.0.0    /    Windows x64
+作者  @miaoxutao123    https://github.com/miaoxutao123
+
+快速开始
+
+1. 把整个 ZIP 解压到你能写入的本机目录。不要从压缩包内部运行。
+2. 双击 Miao.cmd。首次指引可以跳过，按 F1 可重新查看。
+3. 未配置本机 Strata 时，默认入口会打开离线演示。输入 demo 可以体验工具申请。
+   这是固定回复。请先看清工作区和变更内容，演示也可能向工作区写入文件。
+4. 连接本机模型前请启动 Strata，参见 README.md。不要把 API 密钥粘贴到普通对话。
+5. Ctrl+K 查找会话与工具。终端版用 Miao-TUI.cmd，按 Ctrl+K 打开帮助。
+
+可选组件
+
+Windows 需要 Microsoft Edge WebView2 运行时与 x64 Visual C++ 运行库。
+如果提示缺少 DLL，请使用微软官方安装程序，详见 README.md。
+源码包不包含内置解释器和应用程序，请按 README.md 中的构建说明操作。
+
+隐私与许可
+
+工作区、历史、变量与索引存放在本机，升级前请备份 .runtime。
+只有在你选用外部服务时才应提供相应凭据并核对发送范围。
+非商业使用，Anthropic 及其控制的实体不获授权。
+完整许可见 LICENSE，第三方声明见 third_party/THIRD_PARTY_NOTICES.txt。
+
+阅读 RELEASE.md 了解本版更新、安装方式和已知限制。

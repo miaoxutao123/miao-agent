@@ -1,0 +1,40 @@
+.monitor{margin:4px 0 14px}
+.rollup,.monitor>.row{flex-wrap:wrap;gap:6px;font-size:13px}
+.rollup b{color:var(--green)}
+.rollup button,.watch-button{font-size:12px;padding:4px 8px}
+.rollup button,.watch-button.attention{color:var(--warning);background:var(--wash)}
+.watch-button{border:1px solid var(--line)}
+.watch-button.active{background:var(--selected);color:var(--green)}
+.phase-strip{display:flex;gap:4px;margin-top:9px}
+.phase-strip span{height:4px;border-radius:4px;background:var(--line);flex:1}
+.phase-strip .waiting,.phase-strip .paused{background:var(--warning)}
+.phase-strip .completed{background:var(--green)}
+.phase-strip .inferring,.phase-strip .running,.phase-strip .ready{background:#64ab97}
+.phase-strip .blocked,.phase-strip .unknown{background:var(--red)}
+dialog.watch-dialog{width:min(92vw,540px);max-height:87vh}
+.watch-dialog .notice,.watch-dialog p{margin:10px 0}
+.watch-dialog .consent{display:flex;align-items:flex-start;color:var(--warning);gap:7px;margin:18px 0}
+.watch-dialog .consent input{accent-color:var(--green);flex-shrink:0}
+.watch-dialog input[type=number],.watch-dialog textarea,.mission-activity select{display:block;background:var(--nav);padding:7px 10px;border-radius:7px;border:1px solid var(--line);color:inherit}
+.watch-dialog textarea{margin:6px 0 12px;min-height:100px;font:13px/1.7 var(--mono)}
+.watch-dialog input:focus,.watch-dialog textarea:focus{outline:1px solid var(--green)}
+.watch-window,.strategy-card{background:var(--nav);border-radius:10px;padding:12px;margin:12px 0;overflow-wrap:anywhere}
+.watch-window small{display:flex;gap:6px;margin:8px 0}
+.watch-history{margin:14px 0 0}
+.watch-history button,.strategy-card button{width:100%;text-align:left;margin-top:6px;border-top:1px solid var(--line);border-radius:0;overflow-wrap:anywhere;justify-content:flex-start}
+.watch-history button small{display:block}
+.watch-history button>small{max-width:128px}
+.strategy-card{font-size:13px;border-left:3px solid var(--warning)}
+.strategy-card summary{cursor:pointer;color:var(--warning);font-weight:600}
+.strategy-card pre{font-size:12px;margin-bottom:0}
+.strategy-card p{margin:3px 0;font-size:12px}
+.flow button.vertex[draggable=true]{cursor:grab}
+.flow button.vertex.target{background:var(--green);color:var(--paper)}
+.flow button.vertex.target small{color:inherit}
+.flow button.vertex.parent{background:var(--selected);border-color:var(--green)}
+.mission-activity select{margin-left:auto;font-size:12px;padding:4px 6px}
+.source-lines{max-height:none;height:min(50vh,550px);padding:0;overflow-anchor:none}
+.source-lines button{height:22px}
+.source-lines small{position:sticky;left:0;background:var(--nav)}
+.source-lines>div{position:relative}
+.source-lines>div>div{position:absolute;width:100%}

@@ -1,0 +1,21 @@
+{
+  "listen": "127.0.0.1:8721",
+  "clients": {"agent": {"token_env": "MIAO_GATEWAY_TOKEN", "project": "strata"}},
+  "projects": {"strata": ["qwen4"]},
+  "roles": {"main": ["qwen4"], "code": ["qwen4"], "review": ["qwen4"], "fast": ["qwen4"]},
+  "models": {
+    "qwen4": {
+      "protocol": "openai_chat",
+      "input_modalities": ["text","image"],
+      "url_env": "MIAO_STRATA_URL",
+      "model_env": "MIAO_STRATA_MODEL",
+      "key_env": "MIAO_STRATA_KEY",
+      "tools": true,
+      "token_counter": "strata",
+      "temperature": 0
+    }
+  },
+  "max_inflight": 1,
+  "max_queue": 6,
+  "deadline_seconds": 90
+}

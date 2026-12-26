@@ -1,0 +1,79 @@
+{
+  "inference": {
+    "request_id": "inline_image_001",
+    "project_id": "strata",
+    "role_or_model": "model:qwen4",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "图片是什么颜色？"
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+            }
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 128
+  },
+  "local_embedding": {
+    "request_id": "embed-demo-local",
+    "project_id": "strata",
+    "role_or_model": "model:embed-local",
+    "input": [
+      "红色方块",
+      [
+        {
+          "type": "text",
+          "text": "图片是什么颜色？"
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+          }
+        }
+      ]
+    ]
+  },
+  "cloud_embedding": {
+    "request_id": "embed-demo-gemini",
+    "project_id": "strata",
+    "role_or_model": "model:embed-gemini",
+    "input": [
+      "红色方块",
+      [
+        {
+          "type": "text",
+          "text": "图片是什么颜色？"
+        },
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+          }
+        }
+      ]
+    ]
+  },
+  "cloud_headers": {
+    "X-Miao-Allow-Cloud": "1"
+  },
+  "rerank": {
+    "request_id": "rank-demo-01",
+    "project_id": "strata",
+    "role_or_model": "model:rerank-local",
+    "query": "哪里有水？",
+    "documents": [
+      "林间小径",
+      "春日湖面"
+    ],
+    "top_n": 1
+  }
+}

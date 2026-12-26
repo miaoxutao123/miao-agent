@@ -1,0 +1,6 @@
+.creative-tools{display:flex;flex-wrap:wrap;column-gap:6px}
+.creative-tools button{flex:auto;font-size:13px}
+.creative-panel .creative-draft{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}
+.creative-draft h3{overflow-wrap:anywhere}
+.creative-draft p{margin:6px 0;font-size:13px;line-height:1.75}
+.creative-draft button{width:100%;color:var(--green)}

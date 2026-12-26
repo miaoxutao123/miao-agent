@@ -1,0 +1,13 @@
+{
+  "productName": "Miao",
+  "identifier": "local.miao.desktop",
+  "version": "1.0.0",
+  "build": { "frontendDist": "dist" },
+  "app": {
+    "windows": [
+      {"title":"Miao · 开发工作台", "width":1250, "height":820, "minWidth":640, "minHeight":480, "center":true, "dragDropEnabled":false}
+    ],
+    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; media-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-src 'none'" }
+  },
+  "bundle": { "active": false, "icon": ["assets/icon.ico"] }
+}

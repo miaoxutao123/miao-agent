@@ -1,0 +1,59 @@
+namespace tiles
+
+pub fn rgb_ycc(r: i64, g: i64, b: i64) -> i64 {
+    let yy = (19595 * r + 38470 * g + 7471 * b + 32768) >> 16
+    let yy_sat = if yy < 0 { 0 } else { if yy > 255 { 255 } else { yy } }
+    let cb_raw = -11056 * r - 21712 * g + 32768 * b + 8421376
+    let cb_shifted = if cb_raw < 0 { -1 } else { cb_raw >> 16 }
+    let cb_sat = if cb_shifted < 0 { 0 } else { if cb_shifted > 255 { 255 } else { cb_shifted } }
+    let cr_raw = 32768 * r - 27440 * g - 5328 * b + 8421376
+    let cr_shifted = if cr_raw < 0 { -1 } else { cr_raw >> 16 }
+    let cr_sat = if cr_shifted < 0 { 0 } else { if cr_shifted > 255 { 255 } else { cr_shifted } }
+    yy_sat * 65536 + cb_sat * 256 + cr_sat
+}
+
+pub fn ycc_rgb(y: i64, cb: i64, cr: i64) -> i64 {
+    let yy1 = y * 0x10101
+    let cb1 = cb - 128
+    let cr1 = cr - 128
+    let r_raw = yy1 + 91881 * cr1
+    let r_val = if r_raw < 0 { 0 } else if r_raw > 16711680 { 255 } else { r_raw / 65536 }
+    let g_raw = yy1 - 22554 * cb1 - 46802 * cr1
+    let g_val = if g_raw < 0 { 0 } else if g_raw > 16711680 { 255 } else { g_raw / 65536 }
+    let b_raw = yy1 + 116130 * cb1
+    let b_val = if b_raw < 0 { 0 } else if b_raw > 16711680 { 255 } else { b_raw / 65536 }
+    r_val * 65536 + g_val * 256 + b_val
+}
+
+pub fn intersection_area(a: i64, b: i64, c: i64, d: i64, e: i64, f: i64, g: i64, h: i64) -> i64 {
+	let x0 = if a < c { a } else { c };
+	let x1 = if a < c { c } else { a };
+	let y0 = if b < d { b } else { d };
+	let y1 = if b < d { d } else { b };
+	let x2 = if e < g { e } else { g };
+	let x3 = if e < g { g } else { e };
+	let y2 = if f < h { f } else { h };
+	let y3 = if f < h { h } else { f };
+	let ix0 = if x0 > x2 { x0 } else { x2 };
+	let ix1 = if x1 < x3 { x1 } else { x3 };
+	let iy0 = if y0 > y2 { y0 } else { y2 };
+	let iy1 = if y1 < y3 { y1 } else { y3 };
+	if ix0 >= ix1 || iy0 >= iy1 {
+		0
+	} else {
+		(ix1 - ix0) * (iy1 - iy0)
+	}
+}
+
+pub fn year_day(year: i64, month: i64, day: i64) -> i64 {
+    let base = (214 * month - 211) / 7
+    let adj = if month >= 3 { -2 } else { 0 }
+    let month_total = day + base + adj
+    let div4 = year % 4
+    let div25 = year % 25
+    let div100 = year % 100
+    let div400 = year % 400
+    let is_leap = if div4 == 0 { if div25 == 0 { if div400 == 0 { 1 } else { 0 } } else { 1 } } else { 0 }
+    let leap_add = if month > 2 { is_leap } else { 0 }
+    month_total + leap_add
+}

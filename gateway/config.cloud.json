@@ -1,0 +1,104 @@
+{
+  "listen": "127.0.0.1:8721",
+  "openai_proxy": "http://127.0.0.1:10808",
+  "clients": {
+    "agent": {
+      "token_env": "MIAO_GATEWAY_TOKEN",
+      "project": "cloud"
+    }
+  },
+  "projects": {
+    "cloud": [
+      "qwen4",
+      "k3.2-flash",
+      "gpt-6.1-terra",
+      "gpt-6.2-sol"
+    ]
+  },
+  "roles": {
+    "main": [
+      "qwen4"
+    ],
+    "code": [
+      "qwen4"
+    ],
+    "review": [
+      "qwen4"
+    ],
+    "fast": [
+      "qwen4"
+    ],
+    "resilient": [
+      "gpt-6.1-terra",
+      "qwen4"
+    ]
+  },
+  "models": {
+    "qwen4": {
+      "protocol": "openai_chat",
+      "input_modalities": ["text", "image"],
+      "url_env": "MIAO_STRATA_URL",
+      "model_env": "MIAO_STRATA_MODEL",
+      "key_env": "MIAO_STRATA_KEY",
+      "tools": true,
+      "token_counter": "strata",
+      "temperature": 0,
+      "max_inflight": 1,
+      "price": {
+        "input_micros_per_million": 0,
+        "output_micros_per_million": 0
+      }
+    },
+    "k3.2-flash": {
+      "protocol": "openai_chat",
+      "url_env": "MIAO_KIMI_URL",
+      "key_env": "MIAO_KIMI_KEY",
+      "subscription": true,
+      "model_env": "MIAO_KIMI_FLASH",
+      "tools": false,
+      "token_counter": "byte_estimate",
+      "window_tokens": 65536,
+      "max_inflight": 1,
+      "price": {
+        "input_micros_per_million": 0,
+        "output_micros_per_million": 0
+      }
+    },
+    "gpt-6.1-terra": {
+      "protocol": "openai_responses",
+      "url_env": "MIAO_RESPONSES_URL",
+      "key_env": "MIAO_OPENAI_KEY",
+      "reasoning_effort": "low",
+      "model_env": "MIAO_TERRA",
+      "tools": true,
+      "token_counter": "byte_estimate",
+      "window_tokens": 65536,
+      "max_inflight": 1,
+      "price": {
+        "input_micros_per_million": 1000000,
+        "output_micros_per_million": 5000000
+      }
+    },
+    "gpt-6.2-sol": {
+      "protocol": "openai_responses",
+      "url_env": "MIAO_RESPONSES_URL",
+      "key_env": "MIAO_OPENAI_KEY",
+      "reasoning_effort": "low",
+      "model_env": "MIAO_SOL",
+      "tools": true,
+      "token_counter": "byte_estimate",
+      "window_tokens": 65536,
+      "max_inflight": 1,
+      "price": {
+        "input_micros_per_million": 2000000,
+        "output_micros_per_million": 10000000
+      }
+    }
+  },
+  "max_inflight": 3,
+  "max_queue": 6,
+  "deadline_seconds": 120,
+  "project_budget_micros": {
+    "cloud": 1000000
+  }
+}

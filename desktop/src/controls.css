@@ -1,0 +1,33 @@
+.side .ws-picker{width:100%;justify-content:flex-start;gap:10px;font-size:14px;padding:8px 10px;text-align:left;font-weight:500}
+.ws-picker svg:last-child,.auto-log svg:last-child{width:14px;color:var(--muted)}
+dialog.ws-sheet{width:min(440px,94vw);padding:18px 22px 22px;box-shadow:0 16px 60px #201b1421;overflow-wrap:anywhere;max-height:90dvh}
+.ws-sheet h3{font-size:17px}
+.ws-sheet hr{border:0;border-top:1px solid var(--line);margin:18px 0 12px}
+.ws-current{display:flex;align-items:center;gap:14px;margin:20px 0 12px}
+.ws-current>svg{width:40px;height:40px;padding:9px;background:var(--nav);border:1px solid var(--line);border-radius:11px}
+.ws-current strong{font-size:15px}
+.ws-counts{display:flex;gap:18px;font-size:13px;margin:9px 0 15px}
+.ws-counts b{margin-left:3px}
+.ws-tree{background:var(--nav);padding:10px 12px;margin:10px 0;border-radius:10px;font-size:13px}
+.ws-tree>div{margin:4px 0}
+.ws-current div>div,.ws-tree>div{font:12px/1.5 var(--mono);color:var(--muted);user-select:all}
+.ws-jump{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+.ws-jump button,.ws-open{justify-content:flex-start;padding:9px 12px;font-weight:500}
+.ws-jump button{border:1px solid var(--line)}
+.ws-open{width:100%;background:var(--nav)}
+.ws-jump svg:last-child,.ws-open svg:last-child{margin-left:auto;color:var(--muted)}
+.ws-sheet p.muted{line-height:1.8;margin-bottom:0}
+.auto-option,.auto-state{display:flex;gap:10px;align-items:center}
+.auto-option{padding:3px 5px;flex-wrap:wrap;row-gap:3px}
+.auto-option button[role=switch]{padding:3px;white-space:nowrap;font-size:12px;font-weight:500}
+.auto-option [role=switch] span{display:flex;padding:2px;background:var(--muted);border-radius:10px;width:26px}
+.auto-option [role=switch] span:before{content:'';width:11px;height:11px;background:white;border-radius:50%}
+.auto-option [aria-checked=true] span{background:var(--solid);justify-content:flex-end}
+.auto-option small{flex:1 1 180px}
+.auto-state{padding:4px 16px;flex:none;background:var(--nav);gap:4px}
+.auto-state button{font-size:12px;padding:5px 7px;white-space:nowrap;flex:none}
+.auto-log{color:var(--green)}
+.auto-entry{border-top:1px solid var(--line);padding:14px 0;line-height:1.8;font-size:13px}
+.auto-entry .row small{margin-left:auto}
+.auto-entry code{font-size:12px}
+.auto-stop{color:var(--red)}

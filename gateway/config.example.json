@@ -1,0 +1,12 @@
+{
+  "listen": "127.0.0.1:8721",
+  "clients": {"agent": {"token_env":"MIAO_GATEWAY_TOKEN", "project":"demo"}},
+  "projects": {"demo": ["fixture"]},
+  "roles": {"main":["fixture"],"code":["fixture"],"review":["fixture"],"fast":["fixture"]},
+  "models": {
+    "fixture":{"protocol":"mock","tools":true},
+    "local":{"protocol":"openai_chat","tools":true,"url_env":"MIAO_CHAT_URL","key_env":"MIAO_CHAT_KEY","model_env":"MIAO_CHAT_MODEL"}
+  },
+  "max_inflight": 4,
+  "deadline_seconds": 90
+}

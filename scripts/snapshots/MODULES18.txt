@@ -1,0 +1,8 @@
+# Go module snapshots from the Go module cache, unchanged archives.
+# module@version sha256 archive bundled-license (within its module root)
+github.com/BurntSushi/toml@v1.6.0 01f03d6c3f4bfee108bda3202407b54ac0c295b8302a1315512f12ac05011fd8 go-burntsushi-toml-v1.6.0.zip COPYING
+github.com/fatih/camelcase@v1.0.0 54664f64f1f24097b80c64b9f606cbe8d8bc410a755ce6cda4f45e46f1141984 go-camelcase-v1.0.0.zip LICENSE.md
+github.com/ncruces/go-strftime@v1.0.0 c1a7e718dbf5f779e9fc98b7354ed4d98de2949b83b65837c429b4b2c8c27686 go-go-strftime-v1.0.0.zip LICENSE
+github.com/hashicorp/golang-lru/v2@v2.0.7 2eb92ff13970bccd460efae14255bfc03bb51474da0137e477a60f95561acc30 go-lru-v2.0.7.zip LICENSE
+github.com/fatih/structtag@v1.2.0 9fe0ed2128614a3c35c4149febde484cfae8c5ecb13c128957cfcdf2776dd1eb go-structtag-v1.2.0.zip LICENSE
+github.com/yosida95/uritemplate/v3@v3.0.2 65a29b6ab759cd30a1ed496a8a77b144a5683b89d505cfde51f907cb7ab9b8bd go-uritemplate-v3.0.2.zip LICENSE

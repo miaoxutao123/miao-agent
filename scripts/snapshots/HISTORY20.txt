@@ -1,0 +1,94 @@
+{
+  "touch": {
+    "repo": "msiemens/tinydb",
+    "license": "b0e2a2d39271e3d96b717d7be8235ac413d74797bf7f742f0801cfaad6c8c912",
+    "parent": [
+      "a7174d1bf711d1f59455f8f363a5ccee2ebdf8e7",
+      "8a4a29847ee30dd16cb560672138890954f1fad160937bd25b0033fbe0f5b294"
+    ],
+    "fixed": [
+      "59ee5933d64f6f6094c5877ca3cc5fb17af4e5b6",
+      "22494af9c6cd7bc0a3913330d0b0f307a6f5fecae6fe9afc667cb1ff5830c073"
+    ]
+  },
+  "caret": {
+    "repo": "cpburnz/python-pathspec",
+    "license": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+    "parent": [
+      "6fd6bee628f5f2746ac46939b13fd127941a73f9",
+      "dcc401ade0935ddfb7b9a54cf7ae33b0932da184b31a88618f457b4857314e09"
+    ],
+    "fixed": [
+      "9302492483b06ca1613aa8b11cf08cef93930b12",
+      "1ab5fa1ba44a11c8cb83ca424eb3ddbfa1f98fda028d3c8271752da5a07b8498"
+    ]
+  },
+  "tomli": {
+    "repo": "hukkin/tomli",
+    "license": "b80816b0d530b8accb4c2211783790984a6e3b61922c2b5ee92f3372ab2742fe",
+    "parent": [
+      "facdab0f5aacc5eb223753c42604d5de7bdaee9d",
+      "d27a12fba97fdfd0ca7a0a01bdc35823fd7f1e22f43fa812b98afbc6669a56bd"
+    ],
+    "fixed": [
+      "4e245a4bbbefed99e550e196095ea65c851cf31d",
+      "1a7c5e6c7ff8352f6b64f242cc479f2990e0b6e88d3a3a283fe6338e1b406828"
+    ]
+  },
+  "quoted": {
+    "repo": "uiri/toml",
+    "license": "2d9294823df6c89357c8be4927fce79361d6561e5ee7532d5926e63939aaa536",
+    "parent": [
+      "3a034ece79f04b0ab2091ba4d6475c4272969b6d",
+      "805b02b7a60130a38ec8c4076e95a292b44013757e7e0e5dc82f25ced077fc0f"
+    ],
+    "fixed": [
+      "230f0c9cffd230354759949dd1dd89acd3dddb80",
+      "1aaa083c6b5a0ebd28cabde87a326e090ad206edf5ccf2ad5fd5e3350825ae3e"
+    ]
+  },
+  "boolean": {
+    "repo": "uiri/toml",
+    "license": "2d9294823df6c89357c8be4927fce79361d6561e5ee7532d5926e63939aaa536",
+    "parent": [
+      "16a64414653979927e50a9ebb86deebfce7b0f95",
+      "271464999e3c984f98b31d98000389bd14385072426acba3ff08d8e307d0461b"
+    ],
+    "fixed": [
+      "38a9685cce3b866aad0f1e6edac9888b3725c92d",
+      "5cf3c527633fc7110dc12fb45b1e53ee5dfe9cfd85a454cb592451d2d0bf24c9"
+    ]
+  },
+  "slice": {
+    "repo": "python-poetry/tomlkit",
+    "license": "f2f9b460ba719da6626add264d3782f275a4ff7aab677beda08b330911e23adb",
+    "parent": [
+      "29c31d2d08f6e6070345e07c8e0a0b9bb8a2ed85",
+      "56a2fd2ac064838194dd8446bcd7e1804723e9262e6719a2f344111c21808bb5"
+    ],
+    "fixed": [
+      "d41d237103c368c28a760bf57ed5b3d5e6b0c504",
+      "fc973f5edd6d0ae338dd724fecca4f546995f71955ed59f1378a88325b0eabf0"
+    ]
+  },
+  "rounding": {
+    "repo": "python-poetry/tomlkit",
+    "license": "f2f9b460ba719da6626add264d3782f275a4ff7aab677beda08b330911e23adb",
+    "parent": [
+      "bb7cdd58acee26a95b647294e1b51e862014eb91",
+      "52dfa7a9337d48d5812b7328d8fea07b01351c37920a219b9e0418fc3cf28bbe"
+    ],
+    "fixed": [
+      "dee4dccd45309ff68f7675edbcfb909c259a5318",
+      "b828595b9f1e2f0d48ca532ef506a7e4d4bea7049cddb5acab14147db6095b88"
+    ]
+  },
+  "corpus": {
+    "repo": "BurntSushi/toml-test",
+    "license": "01ef58ee6449fa01a284c10808e27800d66bfea271bc29281125ff8e5642b86f",
+    "fixed": [
+      "08ed8697864548b3cdb4b8decbf496bef47e1c82",
+      "07858e5c83fee3a309f53d7a860ed622098e93e25bba70e2647c33d9388a6c9e"
+    ]
+  }
+}

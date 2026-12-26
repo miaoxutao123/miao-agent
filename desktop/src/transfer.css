@@ -1,0 +1,13 @@
+.rc-transfer{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.rc-transfer details,.rc-proof{margin:10px 0}
+.rc-transfer summary,.rc-proof summary{font-size:13px;color:var(--green);cursor:pointer}
+.rc-transfer small,.rc-proof small,.rc-alias small{display:block;overflow-wrap:anywhere;margin:6px 0}
+.rc-transfer button,.rc-alias button{font-size:12px;margin:5px 0}
+.rc-transfer textarea{resize:vertical;margin:8px 0}
+.recall-grid .rc-transfer .rc-choice{display:flex;align-items:flex-start;gap:10px;overflow-wrap:anywhere}
+.recall-grid .rc-transfer .rc-choice input{margin-top:4px;flex-shrink:0}
+.rc-choice small{white-space:pre-wrap}
+.rc-alias button{color:var(--green);padding:4px 0}
+.rc-alias .outline{padding:6px 10px}
+.rc-proof{background:var(--wash);padding:9px 14px;border-radius:9px}
+.rc-proof p{font-size:13px}

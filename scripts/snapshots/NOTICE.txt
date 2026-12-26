@@ -1,0 +1,86 @@
+MiaoAgent repository benchmark, upstream source distributions
+
+Unmodified GitHub commit archives. SHA-256 covers the exact included ZIP bytes.
+Each archive contains its own original copyright and license. Only the review
+harness outside these archives is maintained by the MiaoAgent project.
+
+Parent  https://github.com/stefankoegl/python-json-pointer/commit/5998f951dcc5ace60f67f35afe6778c445401a07
+Source  https://codeload.github.com/stefankoegl/python-json-pointer/zip/5998f951dcc5ace60f67f35afe6778c445401a07
+SHA-256  012c1a129bdd9ab3073122b082d33d36e7f780816084cecdc5a794ee665c08ac
+License  BSD-3-Clause  LICENSE.txt
+
+Fix  https://github.com/stefankoegl/python-json-pointer/commit/49a0b58f52ae57f0ae5223f6ac9091f451a94030
+Source  https://codeload.github.com/stefankoegl/python-json-pointer/zip/49a0b58f52ae57f0ae5223f6ac9091f451a94030
+SHA-256  bdc0b5a7c0afb4d551f3ca9d4f5ed55b1b3a4fca0fe8b3f7d6420aa5e54b7f8e
+License  BSD-3-Clause  LICENSE.txt
+
+Parent  https://github.com/stefankoegl/python-json-pointer/commit/90873216017473fb3679ff56fe75535311d2460f
+Source  https://codeload.github.com/stefankoegl/python-json-pointer/zip/90873216017473fb3679ff56fe75535311d2460f
+SHA-256  8bb73b9ca452f8a50d948b181b1b6142cefd9e4d32958d4399c19ea00f5c0c82
+License  BSD-3-Clause  LICENSE.txt
+
+Fix  https://github.com/stefankoegl/python-json-pointer/commit/d62e138a68f937340a776833ec345990c300eb75
+Source  https://codeload.github.com/stefankoegl/python-json-pointer/zip/d62e138a68f937340a776833ec345990c300eb75
+SHA-256  54455c7af2a5f541f917e219b2d4538457d5c8f0834c8c5e9adcdfe77886ce7e
+License  BSD-3-Clause  LICENSE.txt
+
+Parent  https://github.com/r1chardj0n3s/parse/commit/738447715c76f8ebc460b33320307faccafbc599
+Source  https://codeload.github.com/r1chardj0n3s/parse/zip/738447715c76f8ebc460b33320307faccafbc599
+SHA-256  8fa40a377c0a681e0537e25433823e3313eec31e7058923efebe5dea31c16f63
+License  MIT  LICENSE
+
+Fix  https://github.com/r1chardj0n3s/parse/commit/ba6803d57179a4b026c8ed51d970156653153b62
+Source  https://codeload.github.com/r1chardj0n3s/parse/zip/ba6803d57179a4b026c8ed51d970156653153b62
+SHA-256  eafee95308755cae2970d0f716fe51be6b7a7027ddddecf9546144cc6944c3ea
+License  MIT  LICENSE
+
+stefankoegl/python-json-pointer  BSD-3-Clause
+
+Copyright (c) 2011 Stefan Kögl <stefan@skoegl.net>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. The name of the author may not be used to endorse or promote products
+   derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+r1chardj0n3s/parse  MIT
+
+Copyright (c) 2012-2019 Richard Jones <richard@python.org>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

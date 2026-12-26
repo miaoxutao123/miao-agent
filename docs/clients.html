@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Miao · App 与 TUI 交互预览</title>
+<style>
+:root{--ink:#202d2b;--muted:#65726f;--line:#e3e7e3;--pale:#f5f7f4;--green:#13644e;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#e8eeeb;color:var(--ink);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+button{font:inherit;background:none;border:0;color:inherit;cursor:pointer;border-radius:8px;padding:6px 12px}
+button:hover{background:#798e8418}
+button:focus-visible{outline:3px solid #dba65c;outline-offset:2px}
+b,strong,h1,h2{font-weight:600}
+svg{width:18px;height:18px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+main{max-width:1410px;margin:auto;padding:0 4vw 30px}
+header,.row,.bar,.links,.status{display:flex;align-items:center;gap:10px}
+header,.bar,.spread{justify-content:space-between}
+header{height:86px}
+.word{font:bold 22px/1 "Segoe UI",sans-serif;letter-spacing:-1px}
+.logo{color:var(--green);width:32px;height:32px}
+.fine,small{font-size:12px;color:var(--muted)}
+.switch{padding:4px;border:1px solid #d6deda;border-radius:12px;background:#dae3de}
+.switch button{min-width:92px;font-size:13px;font-weight:600}
+.switch [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #1e393414}
+.frame{background:white;overflow:hidden;border:1px solid #ced9d2;box-shadow:0 26px 50px -33px #152f294a;border-radius:18px}
+.board{display:grid;grid-template-columns:218px minmax(0,1fr) 272px;min-height:min(760px,calc(100vh - 158px))}
+.side,.info,.focus{display:flex;flex-direction:column;min-width:0}
+.side{background:var(--pale);border-right:1px solid var(--line);padding:22px 14px 16px}
+.workspace{padding:0 7px 20px;border-bottom:1px solid var(--line)}
+.symbol,.avatar{display:grid;place-items:center;color:white;width:33px;height:33px;background:#285c4d;border-radius:10px;flex-shrink:0}
+.avatar{background:#eaf2ee;color:var(--green);width:28px;height:28px}
+.workspace b,.workspace small{display:block}
+.label{font-size:12px;letter-spacing:.06em;color:var(--muted);margin:26px 10px 10px}
+.tabs button{display:flex;align-items:center;width:100%;text-align:left;gap:10px;padding:11px 10px;margin:3px 0}
+.tabs button[aria-pressed=true]{background:#e0ece5;color:#18543f;font-weight:600}
+.tabs kbd{margin-left:auto}
+kbd{font:12px/18px var(--mono);padding:0 5px;border-radius:5px;border:1px solid #b6c4bd93}
+.hint{margin:auto 8px 2px;padding-top:22px;font-size:12px;color:var(--muted)}
+.bar{padding:18px 26px;border-bottom:1px solid var(--line);height:68px}
+.bar button{font-size:12px;color:var(--muted)}
+.panel{padding:36px min(4.25vw,60px) 25px;flex:1}
+.eyebrow{font:12px/1.6 var(--mono);color:var(--green);letter-spacing:.05em}
+h1{font-size:26px;line-height:1.4;margin:8px 0 12px;letter-spacing:-.6px}
+h2{font-size:16px;line-height:1.4;margin:0}
+p{margin:6px 0}
+.prompt{color:#4f5b59;max-width:44em}
+.timeline{border-left:1px solid #d8e3da;margin:28px 0 24px 8px}
+.step{position:relative;padding:0 0 21px 24px}
+.step:last-child{padding-bottom:0}
+.step .dot{position:absolute;left:-9px;top:3px;background:white;color:var(--green);width:18px;height:18px;display:grid;place-items:center}
+.step .dot svg{width:16px;height:16px}
+.step time,.mono{font:12px/1.65 var(--mono);color:var(--muted)}
+.step time{float:right}
+.step p{color:var(--muted);font-size:13px;margin-bottom:0}
+.receipt{padding:20px 22px;border:1px solid #dedfd5;border-radius:13px;background:linear-gradient(125deg,#fbfbf8,#f9faf7)}
+.receipt.waiting{background:#fffcf5;border-color:#ecdcb9}
+.receipt h2{display:flex;align-items:center;gap:9px}
+.receipt p{margin:10px 0;font-size:13px;color:#495752}
+.code{font:13px/1.7 var(--mono);word-break:break-word;white-space:pre-wrap;border:1px solid var(--line);border-radius:8px;background:white;padding:12px 14px;margin:14px 0}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{border:1px solid #d5ddd6;background:white;font-size:13px;padding:7px 15px;font-weight:500}
+.btn.primary{border-color:var(--green);background:var(--green);color:white}
+.btn.primary:hover{background:#084634}
+.status{color:#916221;background:#fff4d9;padding:3px 10px;border-radius:20px;font-size:12px}
+.status.done{background:#eaf5ee;color:#22614e}
+.status.denied{background:#f1efec;color:#614d45}
+.status:before,.live:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%}
+.info{border-left:1px solid var(--line);background:#fdfefd;padding:22px}
+.section{padding:24px 0;border-bottom:1px solid var(--line)}
+.section:last-child{border:none}
+.section b{font-weight:500}
+.section .row+.row{margin-top:10px}
+.line{height:5px;margin:14px 0;background:#e3ece6;border-radius:8px;overflow:hidden}
+.line div{height:100%;width:17%;background:#4f8b72}
+.big{font-size:22px;font-weight:600;letter-spacing:-.6px}
+.live{color:var(--green);font-size:12px}
+.live:before{margin-right:6px}
+footer{padding:18px 0;display:flex;justify-content:space-between;color:#566c61;font-size:12px}
+summary{cursor:pointer;color:var(--green);font-size:13px}
+details{margin:12px 0}
+.output{font:13px/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.terminal{background:#12221f;color:#deeae4;font:15px/1.65 var(--mono),"Microsoft YaHei";padding:21px 28px;min-height:min(760px,calc(100vh - 158px))}
+.terminal .bar{padding:0 0 16px;height:auto;border-color:#40514b}
+.terminal kbd{border-color:#5c716a;color:#bcddd2}
+.terminal .tabs{display:flex;gap:14px;margin:14px 0}
+.terminal .tabs button{font-size:14px;width:auto;padding:5px 12px;gap:12px;border-radius:3px}
+.terminal .tabs button[aria-pressed=true]{background:#25453c;color:#a4e5c7}
+.terminal .tabs kbd{order:-1}
+.terminal .output{color:#8cd3b0}
+.terminal .actions{justify-content:flex-start;gap:14px}
+.terminal .btn{font:14px var(--mono);background:transparent;color:#b4c7c1;padding:8px;border:1px solid #476158;border-radius:4px}
+.terminal .btn.primary{background:#a7e6c4;color:#10271d}
+.terminal button:hover{filter:brightness(1.2);background-color:#345748}
+.terminal .receipt{border-color:#53665d;background:none;border-radius:4px;padding:14px 21px;margin:21px 0}
+.terminal .receipt h2{color:#e6c68a;font-size:15px}
+.terminal .receipt p,.terminal summary{color:#a8c6b8}
+.terminal .code{border:none;background:transparent;margin:10px 0;padding:0;color:#f5e5c8;font-size:14px}
+.terminal .mono,.terminal small{color:#8aada1}
+.terminal .trace{padding:12px 0;line-height:2}
+.terminal .key{color:#9cd5b5}
+.terminal .bottom{margin-top:25px;color:#a3c0b4;border-top:1px solid #40514b;padding-top:12px;font-size:13px}
+@media(max-width:1100px){.board{grid-template-columns:190px minmax(0,1fr) 220px}.info{padding:18px 15px}.panel{padding:26px}.tabs kbd{display:none}.switch button{min-width:65px}.section .row{flex-wrap:wrap}}
+@media(max-width:910px){.board{grid-template-columns:175px minmax(0,1fr)}.info{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);gap:18px}.info>strong{display:none}.section{padding:0;border:none}.terminal{font-size:13px;padding:18px}.terminal .tabs{flex-wrap:wrap;gap:0}}
+@media(max-width:650px){main{padding:0 12px 12px}header{height:68px}.word{font-size:18px}.word+.fine,header>.fine,.side .hint,.side .label,.workspace,.tabs svg,.bar .mono,footer span+span{display:none}.board{display:block}.side{padding:8px 6px}.tabs{display:flex;justify-content:space-around}.tabs button,.terminal .tabs button{width:auto;font-size:12px;padding:7px}.bar{height:52px;padding:12px 16px}.panel{padding:20px 16px}.info{grid-template-columns:1fr 1fr}.info .section:last-child{grid-column:1/-1}.info .section:last-child .row{display:inline-flex;margin:6px 14px 0 0}.receipt{padding:14px}.terminal{padding:13px;font-size:12px;overflow-wrap:anywhere}.terminal .receipt{padding:14px}.terminal .actions{gap:6px}.terminal .btn{font-size:12px}.terminal .code{font-size:12px}h1{font-size:21px}}
+@media(max-width:650px){header>.fine{display:block;font-size:0;padding:6px}header>.fine:before{content:"↺";font-size:20px}.terminal .bottom{font-size:12px}}
+</style>
+<main>
+<header>
+<div class="row">
+<svg class="logo" viewBox="0 0 32 32"><path fill="currentColor" d="M3 6Q3 3 6 5L12 9Q16 8 20 9L26 5Q29 3 29 6V19Q28 28 16 28Q4 28 3 19Z"/><path stroke="#fff" stroke-width="2.4" d="M10 15v3m12-3v3M14 21q2 2 4 0"/></svg>
+<span class="word">Miao</span><span class="fine">开发工作台</span>
+</div>
+<div class="switch"><button data-do="app" aria-pressed="true">桌面 App</button><button data-do="tui" aria-pressed="false">终端 TUI</button></div>
+<button class="fine" aria-label="重置演示" data-do="reset">↺　重置演示</button>
+</header>
+<div class="frame" id="frame"></div>
+<footer><span>交互原型　·　样例数据，所有操作只改变本页状态</span><span>按 1 / 2 / 3 切换任务　　T 切换视图　　R 重置</span></footer>
+</main>
+<script>
+const icons={
+ box:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>',
+ cloud:'<path d="M7 18H6a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8h-3M9 15l3-3 3 3m-3-3v9"/>',
+ list:'<path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/>',
+ folder:'<path d="M2 5h8l2 3h10v12H2zM2 10h20"/>',
+ ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ guard:'<path d="m12 3 8 3v6q-1 6-8 10-7-4-8-10V6Zm0 5v4m0 4v.1"/>',
+ more:'<path d="M3 6h18M3 12h18M3 18h18"/>'
+}
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>'
+const jobs=[
+ {name:'展台场景',id:'9b2c',icon:'box',title:'检查展台模型的网格',text:'先读 Blender 检查技能，再核对 sample.blend 的面数和帧范围。',where:'本机',tool:'Blender MCP',log:'Blender 5.3.0 · Scene\nMesh_12f5d042   8 verts   6 faces   12 tris\n1920 × 1080   frames 1–72',
+ steps:[['已加载场景检查技能','blender-audit · 只读'],['已定位工程文件','sample.blend · 工作区根目录']],
+ ask:'允许 Blender 读取场景？',desc:'启动独立后台进程，读取网格和渲染设置。源文件保持不变。',code:'mcp__blender__inspect_scene\n{ "path": "sample.blend" }',
+ result:'场景包含 1 个网格，6 个面，折算为 12 个三角面。帧范围为 1 至 72。'},
+ {name:'远端作业',id:'643f',icon:'cloud',title:'核对远端作业',text:'把素材校验交给远端节点，断线后先查询原作业。',where:'ssh:studio',tool:'SSH · 作业',log:'job_id   643f…c09e\nstate    succeeded\nexit     0\n12 assets checked · 0 missing',
+ steps:[['已批准一次提交','ssh:studio · verify_assets'],['已发出启动请求','接收回执前连接中断']],
+ ask:'远端是否已接单？',desc:'没有收到退出回执。用原作业编号查询，不重复提交。',code:'ssh_job_status   ssh:studio\njob_id   643f…c09e',result:'原作业已正常结束，12 个素材全部通过校验。已查回退出码 0。'},
+ {name:'目录预检',id:'70e1',icon:'list',title:'检查本机工程目录',text:'列出工作区里的 Blender 工程文件和大小。',where:'本机',tool:'Rust · 后台作业',log:'stdout.log    offset 0\n{"files":[{"file":"sample.blend","bytes":524288}]}\nexit_code   0',
+ steps:[['已批准目录预检脚本','skill_blender_audit · 15 秒限时'],['已读取持久化回执','本机 · 退出码 0']],result:'找到 1 个候选工程 sample.blend，大小 512 KiB。文件内容尚未检查。'}
+]
+const states={waiting:'等待审批',unknown:'回执待核对',done:'已完成',denied:'已拒绝'}
+let mode='app', chosen=0, state=['waiting','unknown','done'], openLog=false
+const frame=document.getElementById('frame')
+function tabs(){
+ return '<div class="tabs">'+jobs.map((j,i)=>'<button aria-pressed="'+(i===chosen)+'" data-do="'+i+'">'+icon(j.icon)+j.name+'<kbd>'+(i+1)+'</kbd></button>').join('')+'</div>'
+}
+function render(){
+ const j=jobs[chosen], s=state[chosen], tui=mode==='tui'
+ document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.do===mode))
+ const button=(cmd,label,key,primary=false)=>'<button class="btn '+(primary?'primary':'')+'" data-do="'+cmd+'">'+(tui?'['+key+'] ':'')+label+'</button>'
+ let actions='', title=j.ask, desc=j.desc, code=j.code
+ if(s==='waiting') actions=button('deny','拒绝','N')+button('allow','允许一次','Y',true)
+ if(s==='unknown') actions=button('verify','核对原作业','V',true)
+ if(s==='done'){
+    title='检查完成'; desc=j.result; code=openLog?j.log:''
+    actions=button('logs',openLog?'收起回执':'查看回执','L')
+ }
+ if(s==='denied'){title='本次操作已拒绝';desc='未派发读取请求。原有记录仍可查阅。';code='';actions=button('reset','重置演示','R')}
+ const content='<div class="receipt '+s+'"><h2>'+icon(s==='done'?'ok':'guard')+title+'</h2><p>'+desc+'</p>'+
+   (code?'<div class="code">'+code+'</div>':'')+
+   (s==='waiting'?'<details><summary>核对审批详情</summary><div class="output">服务　blender / inspect_scene<br>连接　84a3…5c9a<br>操作　9b2c…a0fd<br>指纹　7ef0…18ca<br>一次授权 · 300 秒内有效</div></details>':'')+
+   '<div class="actions">'+actions+'</div></div>'
+ const activity=j.steps.map((a,i)=>tui?'<div><span class="key">  ✓ </span> '+a[0]+'　<small>'+a[1]+'</small></div>':
+   '<div class="step"><span class="dot">'+icon('ok')+'</span><time>14:2'+i+'</time><b>'+a[0]+'</b><p>'+a[1]+'</p></div>').join('')
+ const budget='44,218 / 262,144'
+ if(tui){
+  frame.innerHTML='<div class="terminal"><div class="bar"><strong>miao　<span class="key">~/Studio</span></strong><span class="key">● Qwen4</span></div>'+
+    tabs()+'<div class="trace"><small>› '+j.id+'　/　'+j.where+'　/　'+states[s]+'</small><p>'+j.text+'</p>'+activity+'</div>'+
+    content+'<div class="bottom">Strata　│　'+budget+' tokens　│　输出预留 2,048<br>[1–3] 任务　[T] 桌面　[R] 重置　<span class="key">▌</span></div></div>'
+ } else {
+  frame.innerHTML='<div class="board"><nav class="side"><div class="row workspace"><span class="symbol">'+icon('folder')+'</span><div><b>Studio</b><small>本地工作区</small></div></div>'+
+   '<div class="label">最近任务</div>'+tabs()+
+   '<div class="hint"><span class="live">本机 Strata 在线</span><br>演示工作区　·　v0.3</div></nav>'+
+   '<article class="focus"><div class="bar"><div class="row"><span class="fine">Studio　/</span><b>'+j.name+'</b></div><span class="status '+s+'">'+states[s]+'</span></div>'+
+   '<div class="panel"><div class="eyebrow">TASK　/　0'+(chosen+1)+'</div><h1>'+j.title+'</h1><p class="prompt">'+j.text+'</p><div class="timeline">'+activity+'</div>'+content+
+   '</div></article><aside class="info"><strong>运行详情</strong><div class="section"><div class="row spread"><span class="fine">模型</span><b>Qwen4</b></div>'+
+   '<div class="row spread"><span class="fine">执行位置</span><b>'+j.where+'</b></div><div class="row spread"><span class="fine">工具</span><b>'+j.tool+'</b></div></div>'+
+   '<div class="section"><div class="row spread"><span class="fine">上下文占用</span><span class="big">17%</span></div><div class="line"><div></div></div>'+
+   '<div class="mono">'+budget+'</div><small>已为输出预留 2,048 Token</small></div>'+
+   '<div class="section"><div class="row spread"><span class="fine">运行编号</span><span class="mono">'+j.id+'…</span></div><div class="row spread"><span class="fine">会话记录</span><span class="live">已保存</span></div></div></aside></div>'
+ }
+}
+function act(cmd){
+ const s=state[chosen]
+ if(cmd==='app'||cmd==='tui')mode=cmd
+ else if(['0','1','2'].includes(cmd)){chosen=Number(cmd);openLog=false}
+ else if(cmd==='reset'){state=['waiting','unknown','done'];chosen=0;openLog=false}
+ else if(cmd==='allow'&&s==='waiting'||cmd==='verify'&&s==='unknown')state[chosen]='done'
+ else if(cmd==='deny'&&s==='waiting')state[chosen]='denied'
+ else if(cmd==='logs'&&s==='done')openLog=!openLog
+ else return
+ render()
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)act(b.dataset.do)})
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return
+ const k=e.key.toLowerCase()
+ const cmd={'1':'0','2':'1','3':'2',r:'reset',t:mode==='app'?'tui':'app'}[k] || (mode==='tui'&&{y:'allow',n:'deny',v:'verify',l:'logs'}[k])
+ if(cmd){e.preventDefault();act(cmd)}
+})
+render()
+</script>
+</html>

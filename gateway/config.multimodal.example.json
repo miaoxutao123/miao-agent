@@ -1,0 +1,82 @@
+{
+  "listen": "127.0.0.1:8721",
+  "clients": {
+    "agent": {
+      "token_env": "MIAO_GATEWAY_TOKEN",
+      "project": "strata"
+    }
+  },
+  "projects": {
+    "strata": [
+      "qwen4",
+      "embed-local",
+      "rerank-local"
+    ]
+  },
+  "roles": {
+    "main": [
+      "qwen4"
+    ],
+    "code": [
+      "qwen4"
+    ],
+    "review": [
+      "qwen4"
+    ],
+    "fast": [
+      "qwen4"
+    ],
+    "embedding": [
+      "embed-local"
+    ],
+    "rerank": [
+      "rerank-local"
+    ]
+  },
+  "models": {
+    "qwen4": {
+      "protocol": "openai_chat",
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "url_env": "MIAO_STRATA_URL",
+      "model_env": "MIAO_STRATA_MODEL",
+      "key_env": "MIAO_STRATA_KEY",
+      "tools": true,
+      "token_counter": "strata",
+      "temperature": 0
+    },
+    "embed-local": {
+      "protocol": "miao_embeddings",
+      "input_modalities": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "tools": false,
+      "url_env": "MIAO_EMBED_URL",
+      "model_env": "MIAO_EMBED_MODEL",
+      "key_env": "MIAO_RETRIEVAL_KEY",
+      "max_inflight": 1,
+      "dimensions": 768,
+      "embedding_space": "eg2-mm",
+      "model_version": "eg2-f9972ac2-mean-v1"
+    },
+    "rerank-local": {
+      "protocol": "rerank",
+      "input_modalities": [
+        "text"
+      ],
+      "tools": false,
+      "url_env": "MIAO_RERANK_URL",
+      "model_env": "MIAO_RERANK_MODEL",
+      "key_env": "MIAO_RETRIEVAL_KEY",
+      "max_inflight": 1
+    }
+  },
+  "max_inflight": 2,
+  "max_queue": 6,
+  "deadline_seconds": 90
+}

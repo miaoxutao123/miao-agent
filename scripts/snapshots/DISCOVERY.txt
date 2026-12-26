@@ -1,0 +1,39 @@
+MiaoAgent discovery.v1 - upstream Go project
+
+The Python fixtures use the archives and licenses in NOTICE.txt.
+Both Go archives are unmodified full repository snapshots. The upstream
+fix changes commaf.go and adds regression data to two Go test files.
+See scripts/discovery_cases.py for the separate behavioural oracle.
+
+Parent https://github.com/dustin/go-humanize/commit/40736da3e8ed16369b5e6f109548f243d43a7e34
+Source https://codeload.github.com/dustin/go-humanize/zip/40736da3e8ed16369b5e6f109548f243d43a7e34
+SHA-256 f4573ed19de39f75f65a557c94129c22cc9bfe57a81fd13001ed23dffa478be4
+
+Fix https://github.com/dustin/go-humanize/commit/3f452f3a9856b44b700355164b82b72c11a831dd
+Source https://codeload.github.com/dustin/go-humanize/zip/3f452f3a9856b44b700355164b82b72c11a831dd
+SHA-256 1eed00fe59280b3b82fe8f28baecad25868582932b2fd02e9f645d008fa34f7c
+
+MIT license, source path LICENSE in both archives
+SHA-256 a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71
+
+Copyright (c) 2005-2008  Dustin Sallings <dustin@spy.net>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+<http://www.opensource.org/licenses/mit-license.php>

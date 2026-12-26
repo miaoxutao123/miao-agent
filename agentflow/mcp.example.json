@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "lab": {
+      "command": "{python}",
+      "args": ["-I", "examples/catalog.py"],
+      "tools": ["lookup"]
+    }
+  }
+}

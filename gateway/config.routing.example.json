@@ -1,0 +1,23 @@
+{
+  "listen": "127.0.0.1:8721",
+  "clients": {"agent": {"token_env": "MIAO_GATEWAY_TOKEN", "project": "routing-demo"}},
+  "projects": {"routing-demo": ["first", "second"]},
+  "roles": {"main": ["first", "second"], "code": ["second", "first"], "review": ["first"], "fast": ["first"]},
+  "models": {
+    "first": {
+      "protocol": "openai_chat", "tools": true, "max_inflight": 1,
+      "url_env": "MIAO_FIRST_URL", "model_env": "MIAO_FIRST_MODEL", "key_env": "MIAO_FIRST_KEY",
+      "token_counter": "strata",
+      "price": {"input_micros_per_million": 1000000, "output_micros_per_million": 2000000}
+    },
+    "second": {
+      "protocol": "openai_chat", "tools": true, "max_inflight": 1,
+      "url_env": "MIAO_SECOND_URL", "model_env": "MIAO_SECOND_MODEL", "key_env": "MIAO_SECOND_KEY",
+      "token_counter": "strata",
+      "price": {"input_micros_per_million": 300000, "output_micros_per_million": 600000}
+    }
+  },
+  "project_budget_micros": {"routing-demo": 10000000},
+  "max_inflight": 2,
+  "deadline_seconds": 90
+}

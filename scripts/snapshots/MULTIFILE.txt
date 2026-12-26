@@ -1,0 +1,132 @@
+MiaoAgent multi-file benchmark. Upstream source ZIP files are unchanged.
+The SHA-256 digest identifies the exact ZIP bytes. The tests/toml-test Git
+submodule revision was verified against both commit trees.
+
+Parent  https://github.com/python-poetry/tomlkit/commit/7194daeb5a951a2c1d54bd909968323912f941d8
+Source  https://codeload.github.com/python-poetry/tomlkit/zip/7194daeb5a951a2c1d54bd909968323912f941d8
+SHA-256  794de740813482ed85d4385b4682409f9d4d7773ed9e2a4221a8bc5c2ceacda2
+
+Fix #234  https://github.com/python-poetry/tomlkit/commit/5bc89eda4e1dd4bab05ec0d20e5962d56d1786d9
+Source  https://codeload.github.com/python-poetry/tomlkit/zip/5bc89eda4e1dd4bab05ec0d20e5962d56d1786d9
+SHA-256  0d4a2cd220f44b8cfd6a1d3430b1c82e2d9b7336cb53841328b760030ef00b21
+
+Submodule tests/toml-test  https://github.com/BurntSushi/toml-test/commit/27837d38aa7cc9ff385ed1316a8fef68394395dd
+Source  https://codeload.github.com/BurntSushi/toml-test/zip/27837d38aa7cc9ff385ed1316a8fef68394395dd
+SHA-256  e5bca644f66f928cb1cf45246cfe40dcc58b5271f311c55278bcbafa876fe84f
+
+python-poetry/tomlkit MIT
+Source path  LICENSE
+
+Copyright (c) 2018 Sébastien Eustace
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Bundled TOML spec test data ISC
+Source path  tests/toml-spec-tests/LICENSE
+
+Copyright Rebecca Turner <me@re-becca.org>
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+
+
+BurntSushi/toml-test MIT
+Source path  tests/toml-test/COPYING
+
+The MIT License (MIT)
+
+Copyright (c) 2018 TOML authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+TOML codec #431. The project's upstream tests expect the external toml-test
+data set. The historical upstream Travis setup cloned an unpinned repository.
+This benchmark pins the flat-layout 2020-10-27 fixture set explicitly.
+
+Parent  https://github.com/uiri/toml/commit/7ffcfa3a08ffdbead6c814bcbb7c3fcd1f3a499d
+Source  https://codeload.github.com/uiri/toml/zip/7ffcfa3a08ffdbead6c814bcbb7c3fcd1f3a499d
+SHA-256  cafdf18b33f2d52d850720e9ae807f6abc74c03d667972084e214a8ba267f6f8
+
+Fix #431  https://github.com/uiri/toml/commit/06f54ed2a063cdae04424baea0611fb5b281f82b
+Source  https://codeload.github.com/uiri/toml/zip/06f54ed2a063cdae04424baea0611fb5b281f82b
+SHA-256  065e79f0225053453466ecfcb6c5050a600ad22082495d0e8819c37a9dbc6c95
+
+TOML test data (MIT, same copyright and terms above)  https://github.com/BurntSushi/toml-test/commit/9767d201b51ac9c50630f181828bcd922bf3e9e5
+Source  https://codeload.github.com/BurntSushi/toml-test/zip/9767d201b51ac9c50630f181828bcd922bf3e9e5
+SHA-256  b8f483c826b01655619171afdde16c6ca92567969ee8094432e4c5f693bc7262
+
+uiri/toml MIT
+Source path  LICENSE
+
+The MIT License
+
+Copyright 2013-2019 William Pearson
+Copyright 2015-2016 Julien Enselme
+Copyright 2016 Google Inc.
+Copyright 2017 Samuel Vasko
+Copyright 2017 Nate Prewitt
+Copyright 2017 Jack Evans
+Copyright 2019 Filippo Broggini
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

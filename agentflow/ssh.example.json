@@ -1,0 +1,25 @@
+{
+  "targets": {
+    "ssh:gpu_102": {
+      "host": "gpu-102.example.invalid",
+      "port": 22,
+      "username": "diagnostics",
+      "identity_file": "keys/diagnostics_ed25519",
+      "known_hosts": "keys/known_hosts",
+      "timeout": 15,
+      "profiles": {
+        "hostname": "hostname",
+        "gpu_status": "nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv"
+      },
+      "jobs": {
+        "command": "python3 -I /opt/miao/remote_jobs.py /srv/miao/runner.json",
+        "profiles": {
+          "gpu_sample": {
+            "argv": ["/usr/bin/nvidia-smi", "--query-gpu=name,memory.used,memory.total", "--format=csv"],
+            "timeout": 60
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+The Rust and Blood numerical routines in port.rs and port.blood derive from
+image/color/ycbcr.go, image/geom.go and time/time.go in the Go standard library.
+See GO-LICENSE.txt for the copyright notice and terms. These routines were
+reviewed and verified for Miao Agent 0.20.0. The Blood file adds a namespace.
+The batch processor and synthetic inputs are original fixtures. An additional
+test reads src/image/testdata/video-001.png directly from an existing local
+Go distribution. No copy of that image is included here.

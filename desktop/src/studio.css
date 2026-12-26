@@ -1,0 +1,87 @@
+/* Controls shared by run, code and approval views. */
+header button{padding:6px}
+header button:not(.stop),.brand button{color:var(--muted)}
+.brand button svg{height:18px;width:18px;color:inherit}
+header button.stop{color:var(--red);white-space:nowrap;gap:5px}
+header .stop svg{width:13px;height:13px;fill:currentColor}
+header .badge~button{flex-shrink:0}
+.composer{container-type:inline-size}
+.composer .actions{gap:5px}
+.composer select{
+  max-width:148px;font:inherit;font-size:12px;background:var(--surface);
+  border:0;color:var(--ink);border-radius:8px;
+  height:32px;padding:0 6px;text-overflow:ellipsis
+}
+.composer .actions select:hover{background:var(--nav)}
+.composer .actions select{margin-right:6px;field-sizing:content}
+@container (max-width:590px){
+  .actions small{display:none}
+  .composer select{max-width:113px}
+}
+@container (max-width:450px){
+  .actions button[aria-pressed] svg{display:none}
+  .composer .actions button{padding:7px}
+  .composer select{max-width:95px}
+}
+@container (max-width:315px){
+  .composer .actions{flex-wrap:wrap}
+  .composer .actions .grow{display:none}
+  .composer select{max-width:none;flex:1 0 65%}
+}
+@media(max-width:580px){
+  header button{padding:5px}
+  header button[aria-label="代码工作台"] span{display:none}
+}
+@media(max-width:410px){
+  header button.stop svg{display:none}
+}
+dialog{width:min(94vw,730px);padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#0e251e55}
+dialog pre{max-height:52vh}
+.usage summary{display:flex;align-items:center;gap:6px}
+.usage summary::after{content:'＋';margin-left:auto}
+.usage[open] summary::after{content:'−'}
+.usage[open] summary{margin-bottom:10px}
+.usage,.metering{font-size:13px}
+.metering{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.metering>div:not(:first-child){color:var(--muted);font-size:12px}
+.diff+.diff{margin-top:10px}
+.test-result{margin:14px 0 14px 16px;padding:15px;background:var(--nav);border-radius:10px}
+.test-result h3{color:var(--green)}
+.test-result small{display:block;margin:8px 0}
+.test-result pre{background:var(--paper);margin:9px 0 0}
+.code-desk .back{padding-left:0;color:var(--green)}
+.code-desk .tabs{margin:22px 0 10px}
+.code-desk>section{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.code-desk .change{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:16px}
+.change details{margin-top:10px}
+.change summary svg{vertical-align:middle;margin:0 7px}
+.patch{padding:10px 0;max-height:48vh;background:var(--paper)}
+.patch span{display:block;padding:0 11px}
+.patch .hunk{background:var(--nav);color:var(--muted)}
+.patch .plus{color:var(--green);background:#228b5515}
+.patch .minus{color:var(--red);background:#d2625015}
+.patch-tools{display:flex;align-items:center;gap:4px;margin:14px 0 4px;flex-wrap:wrap}
+.patch-tools b{font:13px var(--mono);color:var(--green)}
+.patch-tools b+b{margin-right:auto;color:var(--red)}
+.patch-tools button{font-size:12px;padding:5px 8px;gap:4px}
+.patch-tools svg{width:14px}
+.patch-view .patch{margin:4px 0 12px}
+.split-patch{font:12px/1.6 var(--mono);white-space:pre-wrap;tab-size:4;overflow:auto;border-radius:8px;border:1px solid var(--line)}
+.split-patch>div{display:grid;grid-template-columns:repeat(2,minmax(160px,1fr));overflow-wrap:anywhere}
+.split-patch>div>span{display:grid;grid-template-columns:3.8em 1fr;padding:0 8px 0 3px}
+.split-patch>div>span:before{content:attr(data-number);text-align:right;padding-right:9px;color:var(--muted);user-select:none}
+.split-patch>div>span+span{border-left:1px solid var(--line)}
+.split-patch .gap{background:var(--nav)}
+.logs pre:focus-visible{outline:2px solid var(--green)}
+aside .run-activity{border-bottom:1px solid var(--line);padding-bottom:12px}
+.run-activity summary{display:block}
+.run-activity summary .row{gap:6px;font-size:13px}
+.run-activity summary .row:after{content:'＋';color:var(--muted)}
+.run-activity[open] summary .row:after{content:'−'}
+.run-activity summary small{display:block;font-weight:400}
+.run-activity .cut{margin-top:4px}
+.run-activity ol{list-style:none;padding:0;margin:10px 0 0;max-height:255px;overflow:auto}
+.run-activity li{font-size:12px;padding:4px 2px;display:grid;grid-template-columns:64px 1fr}
+.run-activity time{font:12px/1.7 var(--mono);color:var(--muted)}
+.judge-receipt .signal{color:var(--warning)}

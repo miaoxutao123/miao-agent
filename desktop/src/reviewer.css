@@ -1,0 +1,65 @@
+.verdict .attempts{gap:5px;flex-wrap:wrap;margin-top:11px}
+.verdict .attempts button{font-size:12px;padding:5px 8px}
+.verdict .attempts button:not([aria-pressed=true]){background:var(--paper)}
+.attempts svg,.evidence svg{width:15px;height:15px}
+.evidence{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+.evidence .row{font-size:13px;flex-wrap:wrap;gap:8px;margin-top:10px}
+.evidence .row small{margin-left:auto}
+.evidence pre{font-size:12px;max-height:220px;background:var(--paper)}
+.evidence .assertion{margin-top:14px}
+.finding{padding:10px 12px;margin:9px 0 4px;background:var(--wash);border-left:3px solid var(--rule);border-radius:6px}
+.finding .row{flex-wrap:wrap}
+.finding p{font-size:13px;white-space:pre-wrap;margin:4px 0 0}
+.finding .severity{color:var(--warning);font-weight:600}
+.finding .high,.finding .critical,.finding .error{color:var(--red)}
+.review-trace{margin-left:26px;font-size:13px;white-space:pre-wrap}
+.review-trace p{margin:5px 0}
+.test-result h3{font-size:14px}
+.evidence .targets{flex-basis:100%;padding-left:23px;color:var(--muted)}
+.verdict p.muted{color:var(--warning);margin-top:12px;font-size:12px}
+.recovery .row{flex-wrap:wrap}
+.recovery button{margin:5px 0;color:var(--green)}
+.recovery textarea{border-radius:8px;background:var(--paper)}
+.recovery textarea:focus{border-color:var(--green)}
+.compare{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px 0 15px}
+.compare>.row{margin:10px 0 5px}
+.compare details{margin:8px 0}
+.compare summary{overflow-wrap:anywhere}
+.recovery details:last-child{margin:10px 0 0}
+.related{padding:11px 0}
+.related button{color:var(--green);width:100%;justify-content:flex-start;padding-left:0}
+.related code{margin-left:auto;font-size:12px}
+.related h3{font-size:14px;margin:5px 0}
+.related details{margin-top:2px}
+.related p{font-size:13px;max-height:180px;overflow:auto;white-space:pre-wrap}
+.linked-draft{font-size:13px;color:var(--green);border-radius:8px;background:var(--nav);padding:1px 6px 1px 10px;margin-bottom:8px}
+.linked-draft button{padding:6px}
+.linked-draft svg{width:14px;height:14px}
+.coding-options .isolation-note{display:block;flex-basis:100%;font-size:12px}
+.locate,.location button{padding:3px 5px;margin-left:-5px;color:var(--green);text-align:left}
+.language{max-height:min(85vh,780px);overflow:auto;overflow-wrap:anywhere}
+.language form,.language label,.language .tabs,.language .provider,.location .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.language form{margin:18px 0 5px}
+.language label{font-size:12px;gap:5px}
+.language input{padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--nav)}
+.language input:focus{border-color:var(--green)}
+.language input[type=text]{flex:1 1 170px}
+.language input[type=number]{width:65px}
+.language form button{flex-shrink:0}
+.language .provider{margin:16px 0;font-size:13px}
+.language .hover{max-height:165px}
+.language .tabs{gap:5px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.location{padding-top:13px}
+.location pre{max-height:164px;margin:4px 0 0}
+.location p{white-space:pre-wrap}
+.language .tabs+p,.language .tabs+section{margin-top:8px}
+.language .notice{margin-top:20px}
+.language .muted{margin-top:14px}
+@media(max-width:500px){
+  .language{padding:12px}
+  .language input[type=text]{flex-basis:78%}
+  .language form{gap:6px}
+  .language label input[type=number]{width:56px}
+  .language button.primary{padding-inline:10px}
+  .language .tabs button{padding:5px 7px}
+}

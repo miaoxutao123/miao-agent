@@ -1,0 +1,11 @@
+{
+  "name": "miao-lsp",
+  "version": "0.14.0",
+  "private": true,
+  "description": "Local language servers for MiaoAgent",
+  "dependencies": {
+    "pyright": "1.1.414",
+    "typescript": "5.9.3",
+    "typescript-language-server": "6.1.0"
+  }
+}
