@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"time"
 
@@ -25,6 +25,7 @@ type setupRequest struct {
 	Action   string          `json:"action"`
 	Alias    string          `json:"alias"`
 	Activate bool            `json:"activate"`
+	Models   []string        `json:"models"`
 	Profile  json.RawMessage `json:"profile"`
 }
 
@@ -35,6 +36,7 @@ type setupReply struct {
 	Profiles []map[string]any `json:"profiles"`
 	Protocol string           `json:"protocol,omitempty"`
 	BaseURL  string           `json:"base_url,omitempty"`
+	Added    []string         `json:"added,omitempty"`
 	Models   []string         `json:"models,omitempty"`
 }
 
@@ -140,6 +142,9 @@ func (v vault) resolve(req setupRequest) (service.QuickProfile, error) {
 	if req.Action != "save" && p.Alias == "" {
 		p.Alias = "probe"
 	}
+	if req.Action == "add_models" && len(req.Models) > 0 {
+		p.Model = req.Models[0]
+	}
 	if req.Action == "models" && strings.TrimSpace(p.Model) == "" {
 		p.Model = "discover"
 	}
@@ -147,8 +152,7 @@ func (v vault) resolve(req setupRequest) (service.QuickProfile, error) {
 	if err != nil {
 		return n, err
 	}
-	if reuse && (n.BaseURL != v.Profiles[i].BaseURL || n.Proxy != v.Profiles[i].Proxy ||
-		n.Protocol != v.Profiles[i].Protocol || !reflect.DeepEqual(n.Bridge, v.Profiles[i].Bridge)) {
+	if reuse && !sameDestination(n, v.Profiles[i]) {
 		return n, errors.New("地址、代理或协议已改变，请重新输入密钥，或明确清除密钥")
 	}
 	return n, nil
@@ -166,16 +170,25 @@ func setup(path string, input io.Reader) setupReply {
 		return v.reply(false, "配置请求无效")
 	}
 	message := ""
+	var added []string
 	switch req.Action {
 	case "list":
 		return v.reply(true, "")
-	case "test", "models", "save":
+	case "test", "models", "save", "add_models":
 		p, err := v.resolve(req)
 		if err != nil {
 			return v.reply(false, err.Error())
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 35*time.Second)
 		defer cancel()
+		if req.Action == "add_models" {
+			added, err = v.addModels(ctx, p, req.Models, req.Activate)
+			if err != nil {
+				return vault{}.reply(false, err.Error())
+			}
+			message = fmt.Sprintf("已添加 %d 个模型，已跳过重复项", len(added))
+			break
+		}
 		if req.Action == "models" {
 			resolved, items, err := service.DiscoverProfile(ctx, p)
 			if err != nil {
@@ -233,5 +246,6 @@ func setup(path string, input io.Reader) setupReply {
 		return vault{}.reply(false, "无法保存模型配置，请检查用户目录权限")
 	}
 	out := v.reply(true, message+"，重启后生效")
+	out.Added = added
 	return out
 }
