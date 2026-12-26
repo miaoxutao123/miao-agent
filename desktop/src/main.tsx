@@ -1,6 +1,7 @@
 import {memo,useCallback,useLayoutEffect,useEffect,useRef,useState} from 'react'
 import {Guide,Help,DemoNote,isDemo,sampleText,useGuide} from './welcome'
-import {ChevronDown,CircleHelp,LayoutGrid} from 'lucide-react'
+import {ChevronDown,CircleHelp,LayoutGrid,SlidersHorizontal} from 'lucide-react'
+import {GatewaySetup} from './gateway-setup'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {Activity,ArrowDown,ArrowUp,Cloud,CodeXml,FileSearch,GitBranch,History,KeyRound,Menu,Monitor,PanelLeft,PanelRight,Square,
@@ -107,6 +108,8 @@ const empty={session:'',rid:''}
 function App(){
   const settings=usePreferences()
   const guide=useGuide()
+  const [gateway,configure]=useState(false)
+  function openModels(){configure(true);setOpen('')}
   const [expanded,expand]=useState(false)
   const review=useSecretReview()
   const [manageVariables,manage]=useState(false)
@@ -303,7 +306,7 @@ function App(){
   const sampleReady=!!(drafts['']?.text||drafts['']?.related||drafts['']?.paths?.length)
   const firstOpen=landing&&!!ws&&!offline&&guide.fresh&&sessions.value?.length===0&&!page
   function closeHelp(){if(guide.page==='guide')guide.dismiss();guide.setPage(undefined)}
-  const settingsForGuide={ws,offline:!!offline,hasDraft:sampleReady,sample:fillExample,enter:settings.value.enter}
+  const settingsForGuide={ws,onModels:openModels,offline:!!offline,hasDraft:sampleReady,sample:fillExample,enter:settings.value.enter}
   const stableAct=useCurrent(act),stableVisit=useCurrent(inspectTurn)
   const stableRemember=useCurrent(()=>openPanel('recall'))
   const stableLoaded=useCurrent(()=>{if(follow.current)scrollDown()})
@@ -332,7 +335,7 @@ function App(){
     return rows.map(({id,title,Icon,run})=><button key={id} type="button" disabled={busy}
       aria-pressed={id==='parallel'?parallel:undefined} onClick={run}><Icon/>{title}</button>)
   }
-  return <>{review.dialog}
+  return <>{gateway&&<GatewaySetup demo={isDemo(ws)} close={()=>configure(false)}/>}{review.dialog}
   {guide.page&&<Help {...settingsForGuide} page={guide.page} change={guide.setPage} close={closeHelp}/>}
 
   <main inert={sending.current} className={['layout',open,collapsed&&'collapsed',details&&'pinned'].filter(Boolean).join(' ')}>
@@ -386,7 +389,7 @@ function App(){
       </div>
       <div className="connection row"><span className={'grow '+(offline?'bad':'online')}>{offline?'服务未连接':ws?'AgentFlow 在线':'正在连接'}</span>
         <button aria-label="帮助与关于" aria-haspopup="dialog" title="帮助与关于 (F1)" onClick={()=>{guide.setPage('guide');setOpen('')}}><CircleHelp/></button>
-        <PreferencesPanel {...settings} onHelp={guide.setPage}/>
+        <PreferencesPanel {...settings} onHelp={guide.setPage} onModels={openModels}/>
         <Notifications sessions={sessions.value} run={run} enabled={settings.value.notify} setEnabled={notify=>settings.update({notify})}/>
         <button aria-label="刷新" title="刷新" onClick={refresh}><RotateCw/></button></div>
     </nav>
@@ -415,7 +418,7 @@ function App(){
         </button>
         <button aria-label="运行详情" title="运行详情" onClick={toggleDetails}><PanelRight/></button>
       </header>
-      {ws&&isDemo(ws)&&!firstOpen&&<DemoNote ws={ws} open={()=>guide.setPage('guide')} fill={landing&&!sampleReady?fillExample:undefined}/>}
+      {ws&&isDemo(ws)&&!firstOpen&&<DemoNote ws={ws} onModels={openModels} open={()=>guide.setPage('guide')} fill={landing&&!sampleReady?fillExample:undefined}/>}
       <TaskTabs current={{session,rid,title:activeSession?.title||run?.text||''}} sessions={sessions.value}
         visible={settings.value.tabs&&!job&&!code} visit={folder}/>
       {(offline||error||snapshot.error)&&<div className="notice row spread" role="alert">{offline||error||snapshot.error}
@@ -473,6 +476,7 @@ function App(){
               {draft.selector&&!Object.hasOwn(models.value||{},draft.selector.slice(6))&&
                 <option value={draft.selector}>{draft.selector}</option>}
             </select>
+            <button className="setup-shortcut" aria-label="配置模型与 API" title="模型与 API" onClick={openModels}><SlidersHorizontal/></button>
             <button className="primary send" title={settings.value.enter?'发送 (Enter)':'发送 (Ctrl + Enter)'} aria-label="发送" disabled={waiting||needsPlanner||unavailable||!draft.text.trim()} onClick={send}><ArrowUp/></button>
           </div>
           {teamOptions&&<TeamRouting models={teamOptions} disabled={busy} value={draft.team} change={team=>change({team})}/>}

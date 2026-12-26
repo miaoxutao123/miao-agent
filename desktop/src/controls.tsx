@@ -53,7 +53,7 @@ export function WorkspaceControl({ws,run,models,profiles,visit,title,refresh,onD
         onBranch={onBranch} refresh={refresh} close={()=>dialog.current?.close()}/>}
       <hr/>
       <button className="ws-open" onClick={pick} disabled={busy||!!ws?.demo_reason}><Folder/>{busy?'正在打开…':'在新窗口打开文件夹'}<ArrowUpRight/></button>
-      <p className="muted">{ws?.demo_reason?'当前是离线演示。请配置本机 Strata 并重新启动，之后可以打开其他项目。':'请选择可信项目。新窗口使用本机 Strata，单独管理会话、任务和审批。当前任务会继续运行。'}</p>
+      <p className="muted">{ws?.demo_reason?'当前是离线演示。可在「模型与 API」中设置 API Base 和模型，保存为默认配置并重启后再打开其他项目。':'请选择可信项目。请在新窗口确认使用的模型。各窗口单独管理会话、任务和审批，当前任务会继续运行。'}</p>
       {notice&&<p role="status">{notice}</p>}
     </dialog>,document.body)}
   </>

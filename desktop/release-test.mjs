@@ -23,7 +23,7 @@ await page.addInitScript(()=>{
     if(command!=='agent')throw Error('Unexpected call: '+command)
     const demo=localStorage.getItem('ui-test-demo')==='yes'
     const workspace={project:demo?'demo':'strata',workspace:'E:/Projects/CoastalLab',tools:5,skills:2,
-      demo,demo_reason:demo?'no_strata':undefined}
+      demo,demo_reason:demo?'no_model':undefined}
     if(path==='recall'&&body?.action==='status')return {status:200,data:{items:[],pending:[],total:0,pending_total:0}}
     if(path==='workspace/hub')return {status:200,data:{recent:[],inbox:[],preferences:{},environment:[]}}
     if(path==='capabilities')return {status:200,data:{items:[],services:[]}}

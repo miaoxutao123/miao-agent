@@ -4,7 +4,7 @@ import {ArrowRight,ChevronLeft,ClipboardCheck,Command,ExternalLink,FolderOpen,Li
 import type {Workspace} from './api'
 import {Mark} from './timeline'
 
-type Props={ws?:Workspace;offline:boolean;hasDraft:boolean;sample:()=>void;enter:boolean}
+type Props={ws?:Workspace;onModels:()=>void;offline:boolean;hasDraft:boolean;sample:()=>void;enter:boolean}
 export type HelpPage='guide'|'about'
 const key='miao.start.v1'
 export const isDemo=(ws?:Workspace)=>ws?.demo??(ws?.project==='demo')
@@ -18,14 +18,14 @@ export function useGuide(){
   return {page,setPage,fresh,dismiss}
 }
 
-export function Guide({ws,offline,hasDraft,sample,enter,end}:{end:()=>void}&Props){
+export function Guide({ws,offline,hasDraft,sample,enter,end,onModels}:{end:()=>void}&Props){
   const [step,move]=useState(0)
   const demo=isDemo(ws)
-  const status=offline?'本机服务未连接':!ws?'正在连接工作区…':demo?'离线演示':ws.project==='strata'?'本机 Strata':'自选模型配置'
+  const status=offline?'本机服务未连接':!ws?'正在连接工作区…':demo?'离线演示':'已连接'
   const keys=enter?'Enter':'Ctrl + Enter'
   const steps=[
     {title:'核对工作区',Icon:FolderOpen,
-      body:demo?'这里显示演示所用的文件夹。连接本机 Strata 并重新启动后，就能从侧栏打开其他项目。':'下方是本窗口可用的项目目录。需要切换时，从侧栏的工作区菜单打开一个你信任的文件夹。'},
+      body:demo?'这里显示演示所用的文件夹。可先试用，也可以配置本机或云端模型，重启后打开自己的项目。':'下方是本窗口可用的项目目录。需要切换时，从侧栏的工作区菜单打开一个你信任的文件夹。'},
     {title:demo?'了解离线演示':'了解本次授权',Icon:ShieldCheck,
       body:demo?'演示仅支持单 Agent，使用固定回复。发送 demo 后，可检查读取请求和写入差异，再选择允许或拒绝。演示中的操作也会影响当前文件夹。':
         '单 Agent 适合问答，多 Agent 适合分工，编码模式可用隔离副本。提交前核对模型和范围，云端模型可能收到任务材料。'},
@@ -41,7 +41,7 @@ export function Guide({ws,offline,hasDraft,sample,enter,end}:{end:()=>void}&Prop
     </div>
     <div aria-live="polite"><h3>{title}</h3><p>{body}</p>
       {!step&&<div className="guide-status"><span className={offline?'bad':'online'}>{status}</span>
-        <code title={ws?.workspace}>{ws?.workspace||'等待工作区信息'}</code></div>}
+        <code title={ws?.workspace}>{ws?.workspace||'等待工作区信息'}</code><button className="guide-models" onClick={onModels}>模型与 API</button></div>}
       {step===1&&<div className="guide-status"><ClipboardCheck/>遇到审批时，先查看目标和改动内容。</div>}
       {step===2&&!hasDraft&&<div className="guide-status">{demo?'demo':sampleText}</div>}
     </div>
@@ -56,10 +56,11 @@ export function Guide({ws,offline,hasDraft,sample,enter,end}:{end:()=>void}&Prop
 }
 
 export const sampleText='不用调用工具，帮我列一份新项目的启动清单。'
-export function DemoNote({ws,open,fill}:{ws:Workspace;open:()=>void;fill?:()=>void}){
+export function DemoNote({ws,open,fill,onModels}:{ws:Workspace;onModels:()=>void;open:()=>void;fill?:()=>void}){
   return <div className="demo-hint">
     <span><LifeBuoy/> 离线演示</span>
-    <small>{ws.demo_reason==='no_strata'?'未配置 Strata，当前使用单 Agent 固定回复。':'当前使用固定回复。'}</small>
+    <small>当前使用固定回复。添加模型后，重启应用即可使用。</small>
+    <button onClick={onModels}>模型与 API</button>
     {fill&&<button onClick={fill}>填入 demo</button>}<button onClick={open}>如何使用</button>
   </div>
 }
@@ -101,6 +102,6 @@ export function Help({page,change,close,...props}:Props&{page:HelpPage;change:(p
       <h3>第三方组件</h3>
       <p>桌面基于 Tauri、React 与 WebView2。第三方组件及模型保留各自许可，详见随附的第三方声明。</p>
     </div>}
-    {demo&&<div className="guide-demo"><b>切换至本机推理</b><p>关闭本窗口，启动 Strata 并完成本机模型配置，再运行 Miao.cmd。详细步骤见安装目录的 README.md。</p></div>}
+    {demo&&page==='about'&&<div className="guide-demo"><b>如何退出演示</b><p>打开「模型与 API」，填写服务地址和密钥，拉取或手动输入模型，设为默认后重启。</p><button className="outline" onClick={props.onModels}>模型与 API</button></div>}
   </dialog>
 }

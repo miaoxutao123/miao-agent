@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {Settings2,X} from 'lucide-react'
+import {ChevronRight,Settings2,SlidersHorizontal,X} from 'lucide-react'
 
 const defaults={theme:'system',size:'regular',wrap:false,enter:false,notify:true,tabs:true}
 type Preferences=typeof defaults
@@ -35,7 +35,7 @@ export function usePreferences(){
   return {value,update,temporary}
 }
 
-export function PreferencesPanel({value,update,temporary,onHelp}:ReturnType<typeof usePreferences>&{onHelp?:(page:'guide'|'about')=>void}){
+export function PreferencesPanel({value,update,temporary,onHelp,onModels}:ReturnType<typeof usePreferences>&{onHelp?:(page:'guide'|'about')=>void;onModels:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   function toggle(id:'wrap'|'enter'|'notify'|'tabs',label:string){
     return <label className="row spread switch">{label}
@@ -46,6 +46,9 @@ export function PreferencesPanel({value,update,temporary,onHelp}:ReturnType<type
     <button type="button" title="设置" aria-label="设置" onClick={()=>dialog.current?.showModal()}><Settings2/></button>
     {createPortal(<dialog ref={dialog} className="ws-sheet preferences" aria-label="设置">
       <div className="row spread"><h3>设置</h3><button aria-label="关闭设置" onClick={()=>dialog.current?.close()}><X/></button></div>
+      <button type="button" className="row pref-models" onClick={()=>{dialog.current?.close();onModels()}}>
+        <SlidersHorizontal/>模型与 API<ChevronRight/>
+      </button>
       <h4>外观</h4>
       <label>主题<select aria-label="主题" value={value.theme} onChange={e=>update({theme:e.target.value})}>
         <option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option>

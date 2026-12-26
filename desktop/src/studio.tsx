@@ -107,7 +107,7 @@ export function UsagePanel({models}:{models?:Models}){
       <small>按项目配置币种显示，余额已扣除预留。</small>
       {value.models.map(m=><div key={m.model} className="metering">
         <div className="row spread"><b>{m.model}</b>{cost(m.cost_micros)}</div>
-        {models?.[m.model]&&<div>{models[m.model].local_strata?'本机 Strata':models[m.model].via_proxy?'经代理':'直连'} · 并发 {models[m.model].inflight} / {models[m.model].max_inflight} · 排队 {models[m.model].queued??0}</div>}
+        {models?.[m.model]&&<div>{models[m.model].via_proxy?'经代理':'直连'} · 并发 {models[m.model].inflight} / {models[m.model].max_inflight} · 排队 {models[m.model].queued??0}</div>}
         <div>完成 {m.completed} / {m.requests}　未知 {m.unknown}</div>
         <div>有计量 {m.metered}　无计量 {m.unmetered}</div>
         <div>输入 {m.input_tokens.toLocaleString()}　输出 {m.output_tokens.toLocaleString()}</div>

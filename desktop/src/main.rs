@@ -3,6 +3,7 @@
 use serde_json::{json, Value};
 use std::{env, time::Duration};
 
+mod gateway_setup;
 mod perception;
 #[cfg(windows)]
 mod window_frame;
@@ -326,7 +327,7 @@ fn main() {
     };
     // Do not propagate the owner secret to child WebView processes.
     env::remove_var("MIAO_DAEMON_TOKEN");
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .manage(daemon)
         .invoke_handler(tauri::generate_handler![
             perception::perceive_window,
@@ -337,6 +338,8 @@ fn main() {
             project_study,
             open_workspace,
             open_project_home,
+            gateway_setup::gateway_setup,
+            gateway_setup::gateway_relaunch,
             attention,
             save_report
         ])
@@ -349,8 +352,10 @@ fn main() {
                 windows::notification(window, None);
             }
         })
-        .run(context)
+        .build(context)
         .expect("could not start Miao");
+    let code = app.run_return(|_, _| {});
+    std::process::exit(gateway_setup::exit_code(code));
 }
 
 #[cfg(test)]

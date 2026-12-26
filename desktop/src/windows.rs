@@ -118,16 +118,14 @@ pub fn open_workspace(owner: isize, recent: Option<String>) -> Result<bool, Stri
             "MIAO_READY" => return Ok(true),
             "MIAO_MISSING" => return Err("工作区已移动或已从最近列表移除，请重新选择。".into()),
             "MIAO_SETUP" => {
-                return Err(
-                    "请先配置本机 Strata。仅在终端临时设置了密钥时，请在该终端启动新项目。".into(),
-                )
+                return Err("请在「模型与 API」里添加模型并设为默认，再打开项目。".into())
             }
             "MIAO_LOCKED" => return Err("工作区已打开，请切换到原窗口。".into()),
             "MIAO_PRIVATE" => return Err("请选择独立于程序、凭据和私有状态目录的项目。".into()),
             _ => (),
         }
     }
-    Err("未能打开工作区。请检查目录权限、Strata 配置和运行环境。".into())
+    Err("未能打开工作区。请检查目录权限、模型配置和运行环境。".into())
 }
 
 fn put(slot: &mut [u16], value: &str) {
