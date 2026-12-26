@@ -238,7 +238,7 @@ func (c Config) validate() error {
 				return fmt.Errorf("invalid model limit or price for %s", alias)
 			}
 			if m.TokenCounter != "" && !(m.TokenCounter == "strata" && m.Protocol == "openai_chat" ||
-				m.TokenCounter == "byte_estimate" && m.Window > 0 && (m.Protocol == "openai_chat" || m.Protocol == "openai_responses" || nativeGeneration(m.Protocol) || m.operation() != "generation")) {
+				m.TokenCounter == "byte_estimate" && m.Window > 0 && (m.Protocol == "openai_chat" || m.Protocol == "openai_responses" || nativeGeneration(m.Protocol) || m.Protocol == "custom" || m.operation() != "generation")) {
 				return fmt.Errorf("unsupported token counter for %s", alias)
 			}
 			if m.ReasoningEffort != "" && (m.Protocol != "openai_responses" || !slices.Contains([]string{"low", "medium", "high"}, m.ReasoningEffort)) {
@@ -246,7 +246,7 @@ func (c Config) validate() error {
 			}
 			switch m.Protocol {
 			case "mock":
-			case "openai_chat", "openai_responses", "anthropic_messages", "ollama_chat", "gemini_generate", "openai_embeddings", "miao_embeddings", "gemini_embeddings", "rerank", "pie_images":
+			case "openai_chat", "openai_responses", "anthropic_messages", "ollama_chat", "gemini_generate", "custom", "openai_embeddings", "miao_embeddings", "gemini_embeddings", "rerank", "pie_images":
 				if m.profile != nil {
 					p, err := NormalizeProfile(*m.profile)
 					if err != nil || p != *m.profile || p.Alias != alias || p.Protocol != m.Protocol ||
@@ -254,6 +254,9 @@ func (c Config) validate() error {
 						return fmt.Errorf("invalid connection profile for %s", alias)
 					}
 					continue
+				}
+				if m.Protocol == "custom" {
+					return fmt.Errorf("custom model %s requires a connection profile", alias)
 				}
 				u, err := url.Parse(os.Getenv(m.URL))
 				if err != nil || !m.validEndpoint(u) {

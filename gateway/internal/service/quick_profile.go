@@ -13,16 +13,17 @@ import (
 
 // QuickProfile is a private connection record, never a public API response.
 type QuickProfile struct {
-	Alias        string `json:"alias"`
-	BaseURL      string `json:"base_url"`
-	Model        string `json:"model"`
-	Protocol     string `json:"protocol"`
-	APIKey       string `json:"api_key,omitempty"`
-	Tools        bool   `json:"tools"`
-	Vision       bool   `json:"vision"`
-	Proxy        string `json:"proxy"`
-	WindowTokens int    `json:"window_tokens"`
-	MaxInflight  int    `json:"max_inflight"`
+	Alias        string      `json:"alias"`
+	BaseURL      string      `json:"base_url"`
+	Model        string      `json:"model"`
+	Protocol     string      `json:"protocol"`
+	APIKey       string      `json:"api_key,omitempty"`
+	Tools        bool        `json:"tools"`
+	Vision       bool        `json:"vision"`
+	Proxy        string      `json:"proxy"`
+	WindowTokens int         `json:"window_tokens"`
+	MaxInflight  int         `json:"max_inflight"`
+	Bridge       *HTTPBridge `json:"bridge,omitempty"`
 }
 
 var (
@@ -96,7 +97,7 @@ func (p QuickProfile) suffix() string {
 		return "/models/" + url.PathEscape(p.Model) + ":generateContent"
 	case "ollama_chat":
 		return "/chat"
-	case "auto":
+	case "custom", "auto":
 		return ""
 	}
 	return "/chat/completions"
@@ -148,6 +149,13 @@ func NormalizeProfile(p QuickProfile) (QuickProfile, error) {
 	}
 	if !validModelID(p.Model) {
 		return QuickProfile{}, errors.New("模型名称无效，暂不支持 Anthropic 模型")
+	}
+	if p.Protocol == "custom" {
+		if err := validateBridge(p); err != nil {
+			return QuickProfile{}, err
+		}
+	} else if p.Bridge != nil {
+		return QuickProfile{}, errors.New("仅自定义 HTTP 协议可以配置请求映射")
 	}
 	if p.WindowTokens == 0 {
 		p.WindowTokens = 65536
@@ -201,6 +209,10 @@ func ApplyProfiles(c *Config, profiles []QuickProfile, active string) error {
 		}
 		if p.Protocol == "auto" {
 			return errors.New("请先识别模型协议或手动选择协议")
+		}
+		if p.Bridge != nil {
+			bridge := *p.Bridge
+			p.Bridge = &bridge
 		}
 		if shared[p.Alias] || models[p.Alias].operation() != "generation" || slices.Contains(aliases, p.Alias) {
 			return errors.New("连接别名重复或已被其他服务使用")

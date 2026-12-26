@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"time"
 
@@ -110,7 +111,7 @@ func (v vault) reply(ok bool, message string) setupReply {
 		out.Profiles = append(out.Profiles, map[string]any{
 			"alias": p.Alias, "base_url": p.BaseURL, "model": p.Model, "protocol": p.Protocol,
 			"tools": p.Tools, "vision": p.Vision, "proxy": p.Proxy, "window_tokens": p.WindowTokens,
-			"max_inflight": p.MaxInflight, "has_key": p.APIKey != "",
+			"max_inflight": p.MaxInflight, "has_key": p.APIKey != "", "bridge": p.Bridge,
 		})
 	}
 	return out
@@ -146,7 +147,8 @@ func (v vault) resolve(req setupRequest) (service.QuickProfile, error) {
 	if err != nil {
 		return n, err
 	}
-	if reuse && (n.BaseURL != v.Profiles[i].BaseURL || n.Proxy != v.Profiles[i].Proxy || n.Protocol != v.Profiles[i].Protocol) {
+	if reuse && (n.BaseURL != v.Profiles[i].BaseURL || n.Proxy != v.Profiles[i].Proxy ||
+		n.Protocol != v.Profiles[i].Protocol || !reflect.DeepEqual(n.Bridge, v.Profiles[i].Bridge)) {
 		return n, errors.New("地址、代理或协议已改变，请重新输入密钥，或明确清除密钥")
 	}
 	return n, nil

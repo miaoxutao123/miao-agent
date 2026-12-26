@@ -37,6 +37,10 @@ func profileAuth(req *http.Request, protocol, token string) {
 // Normalize syntactically explicit routes without probing. A pasted API
 // prefix is retained, even when hosted under an arbitrary reverse proxy.
 func (p *QuickProfile) normalizeEndpoint(u *url.URL) error {
+	if p.Protocol == "custom" {
+		p.BaseURL = u.String()
+		return nil
+	}
 	if strings.HasSuffix(u.Path, "/v1/models") || strings.HasSuffix(u.Path, "/v1beta/models") {
 		u.Path = strings.TrimSuffix(u.Path, "/models")
 	}
@@ -140,6 +144,13 @@ func DiscoverProfile(ctx context.Context, p QuickProfile) (QuickProfile, []strin
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
+	if p.Protocol == "custom" {
+		ids, err := p.customModels(ctx)
+		if err != nil {
+			return QuickProfile{}, nil, err
+		}
+		return p, ids, nil
+	}
 	client := p.client()
 	defer client.CloseIdleConnections()
 	candidates := []string{p.Protocol}

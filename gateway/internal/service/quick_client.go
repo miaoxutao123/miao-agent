@@ -25,6 +25,9 @@ func (p QuickProfile) client() *http.Client {
 }
 
 func (p QuickProfile) adapter(client *http.Client, throttle func(time.Time)) Adapter {
+	if p.Protocol == "custom" {
+		return p.customAdapter(client, throttle)
+	}
 	chat := Chat{client: client, url: p.prefix() + p.suffix(), model: p.Model, token: p.APIKey, throttle: throttle}
 	if nativeGeneration(p.Protocol) {
 		return newNative(chat, p.Protocol)
