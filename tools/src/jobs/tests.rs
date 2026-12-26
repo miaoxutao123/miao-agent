@@ -30,7 +30,8 @@ fn config(logs: &Path, program: &str, timeout: u64) -> Value {
 fn polling_during_exit_preserves_the_terminal_receipt() {
     let dir = tempfile::tempdir().unwrap();
     let jobs = Jobs::default();
-    jobs.initialize(config(dir.path(), "print('ok')", 5000), dir.path())
+    let root = tempfile::tempdir().unwrap();
+    jobs.initialize(config(dir.path(), "print('ok')", 5000), root.path())
         .unwrap();
     for n in 0..5 {
         let id = format!("busy{n}");
@@ -314,9 +315,10 @@ fn cancellation_terminates_grandchild_and_records_exit() {
     let cfg = config(
         dir.path(),
         r#"
-import sys, subprocess
+import shutil, subprocess, sys
 code = "import os, time; print(os.getpid(), flush=True); time.sleep(30); print('late')"
-subprocess.run([sys.executable, '-I', '-c', code])
+# The isolated worker has no PATH, so Python can leave sys.executable empty on Unix.
+subprocess.run([sys.executable or shutil.which('python3'), '-I', '-c', code])
 "#,
         60000,
     );
