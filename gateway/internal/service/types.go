@@ -17,24 +17,25 @@ type Client struct {
 	Project  string `json:"project"`
 }
 type Model struct {
-	Protocol            string   `json:"protocol"`
-	Modalities          []string `json:"input_modalities,omitempty"`
-	Dimensions          int      `json:"dimensions,omitempty"`
-	EmbeddingSpace      string   `json:"embedding_space,omitempty"`
-	ModelVersion        string   `json:"model_version,omitempty"`
-	Tools               bool     `json:"tools"`
-	URL                 string   `json:"url_env"`
-	Key                 string   `json:"key_env"`
-	Name                string   `json:"model_env"`
-	Temperature         *float64 `json:"temperature,omitempty"`
-	TokenCounter        string   `json:"token_counter,omitempty"`
-	MaxInflight         int      `json:"max_inflight,omitempty"`
-	MaxCompletionTokens bool     `json:"max_completion_tokens,omitempty"`
-	Window              int      `json:"window_tokens,omitempty"`
-	Price               *Price   `json:"price,omitempty"`
-	ImagePrice          *int64   `json:"image_price_micros,omitempty"`
-	ReasoningEffort     string   `json:"reasoning_effort,omitempty"`
-	Subscription        bool     `json:"subscription,omitempty"`
+	Protocol            string        `json:"protocol"`
+	Modalities          []string      `json:"input_modalities,omitempty"`
+	Dimensions          int           `json:"dimensions,omitempty"`
+	EmbeddingSpace      string        `json:"embedding_space,omitempty"`
+	ModelVersion        string        `json:"model_version,omitempty"`
+	Tools               bool          `json:"tools"`
+	URL                 string        `json:"url_env"`
+	Key                 string        `json:"key_env"`
+	Name                string        `json:"model_env"`
+	Temperature         *float64      `json:"temperature,omitempty"`
+	TokenCounter        string        `json:"token_counter,omitempty"`
+	MaxInflight         int           `json:"max_inflight,omitempty"`
+	MaxCompletionTokens bool          `json:"max_completion_tokens,omitempty"`
+	Window              int           `json:"window_tokens,omitempty"`
+	Price               *Price        `json:"price,omitempty"`
+	ImagePrice          *int64        `json:"image_price_micros,omitempty"`
+	ReasoningEffort     string        `json:"reasoning_effort,omitempty"`
+	Subscription        bool          `json:"subscription,omitempty"`
+	profile             *QuickProfile // Private runtime connection. Never part of Config JSON.
 }
 type Price struct {
 	Input  int32 `json:"input_micros_per_million"`
@@ -246,6 +247,14 @@ func (c Config) validate() error {
 			switch m.Protocol {
 			case "mock":
 			case "openai_chat", "openai_responses", "openai_embeddings", "miao_embeddings", "gemini_embeddings", "rerank", "pie_images":
+				if m.profile != nil {
+					p, err := NormalizeProfile(*m.profile)
+					if err != nil || p != *m.profile || p.Alias != alias || p.Protocol != m.Protocol ||
+						m.URL != "" || m.Key != "" || m.Name != "" {
+						return fmt.Errorf("invalid connection profile for %s", alias)
+					}
+					continue
+				}
 				u, err := url.Parse(os.Getenv(m.URL))
 				if err != nil || !m.validEndpoint(u) {
 					return fmt.Errorf("invalid or missing endpoint settings for %s", alias)

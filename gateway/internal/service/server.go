@@ -62,7 +62,9 @@ func New(cfg Config, path string) (*Server, error) {
 	}
 	noRedirect := func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	for alias, m := range cfg.Models {
-		if m.Protocol == "mock" {
+		if m.profile != nil {
+			s.providers[alias] = m.profile.adapter(m.profile.client(), s.throttle(alias))
+		} else if m.Protocol == "mock" {
 			s.providers[alias] = Mock{}
 		} else {
 			transport := direct
@@ -77,13 +79,7 @@ func New(cfg Config, path string) (*Server, error) {
 				url:             os.Getenv(m.URL), token: os.Getenv(m.Key),
 				model: os.Getenv(m.Name), temperature: m.Temperature, includeUsage: m.Price != nil,
 				completionLimit: m.MaxCompletionTokens,
-				throttle: func(until time.Time) {
-					s.mu.Lock()
-					defer s.mu.Unlock()
-					if until.After(s.retryAfter[alias]) {
-						s.retryAfter[alias] = until
-					}
-				},
+				throttle:        s.throttle(alias),
 			}
 			if m.Protocol == "openai_responses" {
 				s.providers[alias] = &Responses{Chat: chat, effort: m.ReasoningEffort}
@@ -100,6 +96,16 @@ func New(cfg Config, path string) (*Server, error) {
 	return s, nil
 }
 func (s *Server) Close() { s.db.Close() }
+
+func (s *Server) throttle(alias string) func(time.Time) {
+	return func(until time.Time) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if until.After(s.retryAfter[alias]) {
+			s.retryAfter[alias] = until
+		}
+	}
+}
 
 // A stalled TCP handshake has sent no HTTP bytes. Never replay a provider request.
 func kimiDialer(dial func(context.Context, string, string) (net.Conn, error)) func(context.Context, string, string) (net.Conn, error) {
@@ -176,7 +182,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			m := s.cfg.Models[a]
 			info := map[string]any{"tools": m.Tools, "max_inflight": s.cfg.limit(a),
 				"reliability": stats[a],
-				"via_proxy":   (m.Key == "MIAO_OPENAI_KEY" && s.cfg.OpenAIProxy != "") || (m.Key == "MIAO_KIMI_KEY" && s.cfg.KimiProxy != ""),
+				"via_proxy":   (m.profile != nil && m.profile.Proxy != "") || (m.Key == "MIAO_OPENAI_KEY" && s.cfg.OpenAIProxy != "") || (m.Key == "MIAO_KIMI_KEY" && s.cfg.KimiProxy != ""),
 				"inflight":    s.inflight[a], "queued": s.queued(project, a),
 				"price": m.Price, "window_tokens": m.Window, "subscription": m.Subscription}
 			info["operation"] = m.operation()
@@ -429,6 +435,9 @@ func (s *Server) embeddingIdentity(alias string) (space, version string) {
 }
 
 func (s *Server) localEndpoint(alias string) bool {
+	if p := s.cfg.Models[alias].profile; p != nil && p.Proxy != "" {
+		return false
+	}
 	var p Chat
 	switch adapter := s.providers[alias].(type) {
 	case Chat:
