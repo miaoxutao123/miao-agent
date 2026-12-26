@@ -3,13 +3,70 @@ import asyncio
 from copy import deepcopy
 from contextlib import AsyncExitStack
 import json
+import os
 import re
 import sys
+from urllib.parse import urlsplit
 
 from . import anysearch
 from .clients import READ_ONLY, TOOLS, encode, schema
 from .skills import discover
 from .store import fingerprint, uid
+
+
+async def managed_streams(stack, server, source, workspace, cwd):
+    """Open one approved transport without ambient authorization or proxy credentials."""
+    from .extensions_config import resolve
+    fields, hidden = resolve(server, source)
+    if "command" in server:
+        from mcp import StdioServerParameters
+        from mcp.client.stdio import stdio_client
+
+        cmd = server["command"]
+        args = [str(workspace) if a == "{workspace}" else a for a in server["args"]]
+        params = StdioServerParameters(command=sys.executable if cmd == "{python}" else cmd,
+                                       args=args, cwd=cwd, env={"PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1", **fields})
+        sink = stack.enter_context(open(os.devnull, "w"))
+        return await stack.enter_async_context(stdio_client(params, errlog=sink)), hidden
+    if server["url"] == anysearch.URL:
+        cfg = {"url": anysearch.URL}
+        key = None
+        if "Authorization" in fields:
+            cfg["headers"] = {"Authorization": anysearch.AUTH}
+            key = fields["Authorization"].removeprefix("Bearer ")
+        return await anysearch.connect(stack, cfg, key=key), hidden
+
+    import httpx
+    from mcp.client.streamable_http import streamable_http_client
+    client = await stack.enter_async_context(httpx.AsyncClient(
+        headers=fields, trust_env=False, follow_redirects=False, timeout=httpx.Timeout(35, connect=8)))
+    reader, writer, _ = await stack.enter_async_context(streamable_http_client(server["url"], http_client=client))
+    return (reader, writer), hidden
+
+
+async def discover_tools(name, server, work):
+    """Only invoked by the owner's explicit connection test. Never invoke a tool."""
+    from mcp import ClientSession
+    from .extensions_config import NAME
+
+    async with asyncio.timeout(20), AsyncExitStack() as stack:
+        streams, hidden = await managed_streams(stack, server, os.environ, work, work)
+        session = await stack.enter_async_context(ClientSession(*streams))
+        await session.initialize()
+        names, cursor = [], None
+        while True:
+            page = await session.list_tools(cursor=cursor)
+            for item in page.tools:
+                if not NAME.fullmatch(f"mcp__{name}__{item.name}") or any(s in item.name for s in hidden):
+                    continue
+                if server.get("url") == anysearch.URL:
+                    if item.name != "search":
+                        continue
+                    anysearch.search_spec("search", item.inputSchema)
+                names.append(item.name)
+            cursor = page.nextCursor
+            if not cursor:
+                return sorted(set(names))
 
 
 class MCPPool:
@@ -18,6 +75,7 @@ class MCPPool:
         self.path = path
         self.workspace = workspace
         self.entries = {}
+        self.hidden = {}
         self.inflight = set()
         self.ready = asyncio.get_running_loop().create_future()
         self.stop = asyncio.Event()
@@ -34,6 +92,16 @@ class MCPPool:
                         raise ValueError("use servers for trusted stdio commands")
                     async with asyncio.timeout(15):
                         await self.connect(stack, alias, server)
+                if "managed_mcp" in config:
+                    from .extensions_config import runtime_servers
+                    for alias, server in runtime_servers(config).items():
+                        # A missing optional server must not lock the owner out of settings.
+                        try:
+                            async with asyncio.timeout(20), AsyncExitStack() as opening:
+                                await self.connect(opening, alias, server, managed=True)
+                                stack.push_async_callback(opening.pop_all().aclose)
+                        except Exception:
+                            print(f"MCP {alias} 未连接，请在扩展设置中重新测试。", file=sys.stderr)
                 self.ready.set_result(None)
                 await self.stop.wait()
         except Exception as exc:
@@ -43,7 +111,7 @@ class MCPPool:
             if not self.stop.is_set():
                 raise RuntimeError("MCP session lost") from exc
 
-    async def connect(self, stack, alias, server):
+    async def connect(self, stack, alias, server, *, managed=False):
         from jsonschema.validators import validator_for
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
@@ -52,7 +120,12 @@ class MCPPool:
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", alias):
             raise ValueError("invalid server alias")
         remote = "url" in server
-        if remote:
+        search = remote and (not managed or server["url"] == anysearch.URL)
+        hidden = set()
+        if managed:
+            source = json.loads(os.getenv("MIAO_EXT_REFS", "{}"))
+            streams, hidden = await managed_streams(stack, server, source, self.workspace, self.path.parent)
+        elif remote:
             streams = await anysearch.connect(stack, server)
         else:
             cmd = server["command"]
@@ -63,9 +136,10 @@ class MCPPool:
             streams = await stack.enter_async_context(stdio_client(params))
         session = await stack.enter_async_context(ClientSession(*streams))
         info = (await session.initialize()).serverInfo
-        if remote and anysearch.contains_credential(info.version):
+        if (remote and anysearch.contains_credential(info.version)) or any(s in info.version for s in hidden):
             raise ValueError("unexpected credential in server version")
-        pending = {"search"} if remote else set(server["tools"])
+        pending = {"search"} if search else set(server["tools"])
+        entries = {}
         cursor = None
         while pending:
             page = await session.list_tools(cursor=cursor)
@@ -77,27 +151,34 @@ class MCPPool:
                     raise ValueError("invalid or duplicate tool name")
                 spec = {"name": name, "description": item.description or item.name,
                         "parameters": item.inputSchema}
-                if remote:
+                if search:
                     spec = anysearch.search_spec(name, item.inputSchema)
+                if any(s in encode(spec) for s in hidden):
+                    raise ValueError("credential in MCP metadata")
                 schema = spec["parameters"]
                 validator = validator_for(schema)
                 validator.check_schema(schema)
                 binding = {"server": alias, "version": info.version, "tool": item.name,
                            "schema_sha256": fingerprint(spec), "connection": uid()}
-                if remote:
+                if search:
                     binding.update(anysearch.BINDING, upstream_sha256=fingerprint(item.inputSchema))
                 else:
                     binding["configuration_sha256"] = fingerprint(server)
-                    if (len(args) >= 3 and args[-2]=="serve" and re.fullmatch("[0-9a-f]{64}",args[-1])
+                    if remote:
+                        endpoint = urlsplit(server["url"])
+                        binding.update(origin=f"{endpoint.scheme}://{endpoint.netloc}", transport="streamable_http")
+                    if (not managed and len(args) >= 3 and args[-2]=="serve" and re.fullmatch("[0-9a-f]{64}",args[-1])
                             and str(args[-3]).endswith("plugin_sdk.py")):
                         binding["plugin"] = True
-                self.entries[name] = (spec, binding, validator(schema, registry=Registry()), session)
+                entries[name] = (spec, binding, validator(schema, registry=Registry()), session)
                 pending.remove(item.name)
             cursor = page.nextCursor
             if not cursor:
                 break
         if pending:
             raise ValueError("configured tool was not advertised")
+        self.entries.update(entries)
+        self.hidden.update(dict.fromkeys(entries, hidden))
 
     async def call(self, name, args):
         _, binding, _, session = self.entries[name]
@@ -200,7 +281,9 @@ class Extensions:
         elif pool and name in pool.entries:
             from referencing.exceptions import Unresolvable
             _, binding, validator, _ = pool.entries[name]
-            if "origin" in binding and anysearch.contains_credential(encode(args)):
+            payload = encode(args)
+            if ("origin" in binding and anysearch.contains_credential(payload)) or any(
+                    secret in payload for secret in pool.hidden.get(name, ())):
                 return None
             try:
                 if validator.is_valid(args):
@@ -226,7 +309,8 @@ class Extensions:
         if result is None:
             result = [c.text for c in reply.content if c.type == "text"]
         rendered = encode(result)
-        if "origin" in binding and anysearch.contains_credential(rendered):
+        if ("origin" in binding and anysearch.contains_credential(rendered)) or any(
+                secret in rendered for secret in pool.hidden.get(name, ())):
             return {"status":"failed", "error":"credential_in_response"}
         if len(rendered.encode()) > 16384:
             result = {"truncated": True, "preview": rendered[:4096]}

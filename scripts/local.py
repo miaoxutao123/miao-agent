@@ -189,6 +189,9 @@ def services(work, state, config, cfg, owner, port=8722, strata=False,
     if demo_reason:
         toolchain["MIAO_DEMO_REASON"]=demo_reason
     search = for_mcp(mcp, work)
+    if mcp:
+        from extensions_setup import runtime_env
+        search.update(runtime_env(mcp))
     g = a = None
     try:
         g = launch([ROOT/"bin"/("miao-gateway"+EXE), "-config", config.resolve(),

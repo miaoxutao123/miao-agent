@@ -12,6 +12,8 @@ import time
 from demo import EXE, ROOT, fetch, port
 from install_rc import local, managed_root
 from local import STRATA, WorkspaceLocked, services, single_owner
+from contextlib import nullcontext
+import extensions_setup
 from providers import CLOUD
 import features_b7
 import gateway_setup
@@ -154,7 +156,9 @@ def launch_once(restarted):
         cli.error("Keep CPU model files outside the workspace.")
     if args.voice_python and args.voice_root.resolve().is_relative_to(work):
         cli.error("Keep voice model files outside the workspace.")
-    with single_owner(state), features_b7.configure(cfg,args), voice_runtime_b8.configure(cfg,args):
+    # The explicit offline profile never starts managed third-party tools.
+    extras = nullcontext() if demo_reason else extensions_setup.configured(args,work,profile_file.with_name("extensions.dat"))
+    with single_owner(state), features_b7.configure(cfg,args), voice_runtime_b8.configure(cfg,args), extras:
         config = state / "launch.json"
         config.write_text(json.dumps(cfg), encoding="utf-8")
         with services(work, state, config, cfg, token, port=ag, strata=not (active or args.offline or args.config),
