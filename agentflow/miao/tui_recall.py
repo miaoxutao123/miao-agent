@@ -319,7 +319,7 @@ async def recall(app):
                  ("试查记忆与资料","preview"),("清空本项目的记忆和建议","clear")]
         rid=app.run_view.get("id")
         if rid and app.run_view.get("state") in ("completed","blocked"):
-            entries.append(("提炼本轮经验  ·  仅接受本机 Qwen4 运行","lesson"))
+            entries.append(("提炼本轮经验  ·  仅接受本机模型 运行","lesson"))
         refs=(app.run_view.get("recall") or {}).get("sources",[])
         if refs:
             entries.insert(0,("本轮依据  ·  回看已引用的来源","resolve"))

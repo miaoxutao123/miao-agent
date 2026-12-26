@@ -88,7 +88,7 @@ export function Recall({tick}:{tick:number}){
         <b>{title}</b><button role="switch" aria-label={title} aria-checked={data[field]} disabled={busy}
           onClick={()=>send({action:'configure',enabled:data.enabled,suggest:data.suggest,knowledge:data.knowledge,[field]:!data[field]})}><span/></button>
       </div><small>{tip}</small></div>)}
-      <p className="res-help">命中后仅发送至本机 Qwen4，本轮不调用工具。保存的条目与历史对话分别管理。</p>
+      <p className="res-help">命中后仅发送至本机模型，本轮不调用工具。保存的条目与历史对话分别管理。</p>
       <button disabled={busy||(!data.items.length&&!data.pending.length)} className="risk" onClick={()=>send({action:'clear',confirm:true},'已清除本项目记忆和待确认项。','all')}>
         <Trash2/>{confirm==='all'?'确认清除所有记忆及建议':'清除项目记忆'}</button>
     </section>

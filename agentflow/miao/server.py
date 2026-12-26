@@ -19,7 +19,7 @@ from starlette.routing import Route
 from . import checkpoints, coding, contest, orchestration, quality, routing, self_management, test_profiles
 from . import library_bridge, library_b5, variables, capabilities, scene_model
 from .media_service import MediaService
-from .recall_b8 import Recall
+from .recall_b8 import Recall, quick_alias
 from .rc_flow import Workflows
 from . import voice_b7, desktop_plan
 from .vector_b6 import VectorService
@@ -304,7 +304,7 @@ def build_app(root, db, binary, url, project, gateway_token, daemon_token,
                 return JSONResponse(await engine.recall.handle(data,engine))
             if req.url.path == "/v1/memory":
                 if req.method == "POST":
-                    if str(data.get("key","")).startswith("library/") and project != "strata":
+                    if str(data.get("key","")).startswith("library/") and project != "strata" and not await quick_alias(engine.gateway):
                         raise Conflict("imported memory is local only")
                     if any(variables.detect(str(data.get(k,""))) for k in ("key","text")):
                         raise Conflict("secret_in_memory")

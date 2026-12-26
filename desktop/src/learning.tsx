@@ -27,16 +27,16 @@ export function MemoryVote({id,label}:{id:string;label:string}){
   </div>
 }
 
-export function Lesson({run,remember}:{run:Run;remember?:()=>void}){
+export function Lesson({run,remember,local}:{run:Run;remember?:()=>void;local?:boolean}){
   const [key,name]=useState(''),[text,edit]=useState(''),[kind,choose]=useState('success')
   const [busy,lock]=useState(false),[notice,tell]=useState('')
-  if(run.mode!=='single'||run.state!=='completed'||!['role:main','model:qwen4'].includes(run.selector))return null
+  if(run.mode!=='single'||run.state!=='completed'||(!local&&!['role:main','model:qwen4'].includes(run.selector)))return null
   async function submit(){
     lock(true);tell('')
     try{
       await api('recall',{action:'lesson',run_id:run.id,key:key.trim(),text:text.trim(),outcome:kind})
       name('');edit('');tell('请在项目记忆中核对建议。')
-    }catch{tell('只支持已完成的本机 Qwen4 运行。请检查内容与来源。')}
+    }catch{tell('只支持已完成的本机模型 运行。请检查内容与来源。')}
     finally{lock(false)}
   }
   return <details className="r-evidence lr-lesson">

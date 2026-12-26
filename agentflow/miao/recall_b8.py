@@ -9,7 +9,7 @@ import unicodedata
 
 import httpx
 
-from . import recall_history as versions
+from . import local_model, recall_history as versions
 from . import recall_rc as rc
 from .clients import GatewayFailure, encode
 from .compact import excerpt
@@ -159,6 +159,23 @@ def references(rows):
     return [{k:v for k,v in row.items() if k!="text"} for row in rows]
 
 
+async def quick_alias(gateway):
+    if gateway.project == "gateway":
+        try:
+            alias, _ = await local_model.select(gateway)
+            return alias
+        except GatewayFailure:
+            return None
+
+
+def verified_run(store, rid, alias=None):
+    """An alias alone can be reused for a different endpoint after restart."""
+    proof = store.last(rid, "local_memory_source")
+    model = store.last(rid, "model") or {}
+    return bool(proof and proof["model"] == model.get("model") and proof["request_id"] == model.get("request_id")
+                and (not alias or proof["model"] == alias))
+
+
 class Recall:
     def __init__(self, store, vectors):
         self.db = store.db
@@ -275,7 +292,7 @@ class Recall:
             rc.attach(self.db,topic,pending=row["id"])
         self.db.execute("DELETE FROM recall_pending WHERE id=?",(row["id"],))
 
-    def change(self, action, data):
+    def change(self, action, data, *, quick=None):
         if action=="configure":
             if not all(type(data[k]) is bool for k in ACTIONS[action]):
                 raise ValueError("expected boolean settings")
@@ -310,7 +327,7 @@ class Recall:
             states={"success":{"completed"},"correction":{"completed","blocked"}}
             model=self.store.last(run["id"],"model") or {}
             if (not isinstance(outcome,str) or run["state"] not in states.get(outcome,())
-                    or model.get("model")!="qwen4"):
+                    or not (verified_run(self.store, run["id"], quick) if quick else model.get("model")=="qwen4")):
                 raise ValueError("expected an existing local run and valid outcome")
             if "plugin_sha256" in data:
                 from .plugin_sdk import lesson
@@ -343,8 +360,11 @@ class Recall:
                 or data.keys()-{"action"}-ACTIONS[action]-OPTIONAL.get(action,set())
                 or any(not isinstance(data[k],str) for k in ("id","key","sha256","run_id","label") if k in data)):
             raise ValueError("invalid recall request")
-        if action in rc.ACTIONS and engine.gateway.project!="strata":
-            raise Conflict("use local Strata project")
+        quick = None
+        if action not in ("status", "resolve", "history", "preview", "dismiss", "forget", "clear"):
+            quick = await quick_alias(engine.gateway)
+            if engine.gateway.project != "strata" and not quick:
+                raise Conflict("local model required")
         if action=="export_selected":
             return rc.export(self.db,data["picks"])
         if action=="preview_import":
@@ -357,12 +377,10 @@ class Recall:
             q=data["query"]
             if not safe(q) or not q.strip() or len(q)>4096:
                 raise ValueError("invalid query")
-            return await self.lookup(q,engine)
+            return await self.lookup(q,engine,quick=await quick_alias(engine.gateway))
         if action!="status":
-            if engine.gateway.project!="strata" and action not in ("dismiss","forget","clear"):
-                raise Conflict("use local Strata project")
             with self.db:
-                self.change(action,data)
+                self.change(action,data,quick=quick)
             self.revision+=1
         return self.status()
 
@@ -414,23 +432,23 @@ class Recall:
                         yield score,dict(row) | {"source":ref}
             return [r for _,r in nlargest(6,scored(),key=lambda pair:pair[0])]
 
-    async def lookup(self,query,engine):
+    async def lookup(self,query,engine,*,quick=None):
         wanted=terms(query)
         if not wanted:
             return dict(sources=[],reason="no_terms")
         knowledge,method=[],None
-        if self.settings()["knowledge"] and engine.gateway.project=="strata":
+        if self.settings()["knowledge"] and (engine.gateway.project=="strata" or quick):
             knowledge,method=await self._knowledge(query,engine,wanted)
         aliases=rc.matching_aliases(self.db,query)
         facts=[r | {"kind":"memory","_alias_hit":r["revision"] in aliases} for r in versions.active(self.db)]
         result=select_sources(wanted, facts+knowledge)
         return dict(sources=result,reason=method or ("memory" if result else "no_match"))
 
-    async def prepare(self,run,engine):
+    async def prepare(self,run,engine,*,quick=None):
         """Only independent local questions participate. Commands, tools and model output cannot nominate facts."""
         prefs=self.settings()
-        if (not prefs["enabled"] or run["steps"] or engine.gateway.project!="strata"
-                or run["selector"] not in {"role:main","model:qwen4"}):
+        if (not prefs["enabled"] or run["steps"] or (engine.gateway.project!="strata" and not quick)
+                or run["selector"] not in {"role:main","model:" + (quick or "qwen4")}):
             return
         query=run["original"].strip()
         if len(query)>4096 or not safe(query):
@@ -440,15 +458,17 @@ class Recall:
             return
         revision=self.revision
         try:
-            spec=(await engine.gateway.info("models")).get("qwen4",{})
-        except httpx.HTTPError:
+            alias = quick or (await local_model.select(engine.gateway))[0]
+        except GatewayFailure:
             return
-        if not spec.get("local_strata") or not spec.get("local_endpoint") or spec.get("via_proxy"):
+        context=dict(sources=[],reason="candidate") if nomination else await self.lookup(query,engine,quick=quick)
+        # A project note can be the only match. Keep its answer out of future cloud history too.
+        notes = await self.store.memory.recall(query) if quick and not nomination else []
+        if notes and not context["sources"]:
+            context["reason"] = "project"
+        if revision!=self.revision or not (nomination or context["sources"] or notes):
             return
-        context=dict(sources=[],reason="candidate") if nomination else await self.lookup(query,engine)
-        if revision!=self.revision or not (nomination or context["sources"]):
-            return
-        return context | {"nomination":nomination,"revision":revision}
+        return context | {"nomination":nomination,"revision":revision,"model":alias,"project_notes":notes}
 
     def _read(self,ref):
         if ref["kind"]=="memory":

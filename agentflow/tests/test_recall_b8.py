@@ -1,10 +1,11 @@
 """Project-private ASGI and Engine checks with synthetic data, in-memory gateways, and no real model."""
 from contextlib import asynccontextmanager
 import hashlib
+import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 import httpx
 
@@ -167,6 +168,61 @@ class RecallAPI(unittest.IsolatedAsyncioTestCase):
             await self.enable(enabled=False)
             self.assertNotIn("recall",await self.post("off","部署颜色是什么？"))
             self.assertNotIn("紫罗兰色",encode(self.gateway.generate.await_args.args[2]))
+
+    async def test_gateway_memory_is_private_even_if_cloud_reuses_the_same_alias(self):
+        self.enterContext(patch.dict(os.environ, MIAO_QUICK_MODEL="desk"))
+        async with self.service("gateway"):
+            self.catalog["desk"] = dict(local_endpoint=True, via_proxy=False, tools=True, operation="generation")
+            self.gateway.measure.return_value.update(model="desk", count_method="byte_estimate")
+            self.gateway.generate.return_value = ({"role":"assistant","content":"私人琥珀"}, "desk", None)
+            await self.enable(knowledge=False)
+            await self.post("learn", "请记住：部署颜色是私人琥珀。")
+            state = await self.recall()
+            self.assertFalse(state["items"])
+            await self.recall("accept", id=state["pending"][0]["id"], previous_sha256=None)
+            run = await self.post("later", "部署颜色是什么？")
+            self.assertIn("recall", run)
+            for call in (self.gateway.measure.await_args, self.gateway.generate.await_args):
+                self.assertEqual(call.args[1], "model:desk")
+                self.assertTrue(call.kwargs["local_only"])
+                self.assertIn("私人琥珀", encode(call.args[2]))
+            self.assertEqual(self.gateway.generate.await_args.kwargs["tools"], [])
+            self.assertNotIn("私人琥珀", encode(self.store.compact("later")))
+            self.catalog["desk"]["local_endpoint"] = False
+            self.gateway.generate.return_value = ({"role":"assistant","content":"ordinary"}, "desk", None)
+            public = await self.post("later", "部署颜色是什么？", mid="02")
+            self.assertNotIn("recall", public)
+            self.assertNotIn("私人琥珀", encode(self.gateway.generate.await_args.args[2]))
+            await self.recall("propose", key="规则", text="不可写入", expect=409)
+            self.catalog["desk"]["local_endpoint"] = True
+            lesson = dict(outcome="success", key="经验", text="请检查部署颜色")
+            await self.recall("lesson", run_id=public["id"], expect=400, **lesson)
+            self.assertTrue((await self.recall("lesson", run_id=run["id"], **lesson))["pending"])
+
+    async def test_quick_remote_named_qwen4_cannot_read_prior_project_notes(self):
+        self.enterContext(patch.dict(os.environ, MIAO_QUICK_MODEL="qwen4"))
+        async with self.service("gateway"):
+            self.catalog["qwen4"].update(operation="generation", via_proxy=True)
+            await self.recall("configure", enabled=True, knowledge=False, suggest=True, expect=409)
+            with patch.object(self.store.memory, "recall", new_callable=AsyncMock) as notes:
+                await self.post("public", "公开问题？")
+                notes.assert_not_awaited()
+
+    async def test_local_project_note_alone_is_a_private_tool_free_turn(self):
+        self.enterContext(patch.dict(os.environ, MIAO_QUICK_MODEL="desk"))
+        async with self.service("gateway"):
+            self.catalog["desk"] = dict(local_endpoint=True, via_proxy=False, tools=True, operation="generation")
+            self.gateway.measure.return_value.update(model="desk", count_method="byte_estimate")
+            self.gateway.generate.return_value = ({"role":"assistant","content":"PRIVATE-LAB"}, "desk", None)
+            await self.enable(knowledge=False)
+            notes = [dict(key="build", text="PRIVATE-LAB", sha256="f"*64)]
+            with patch.object(self.store.memory, "recall", AsyncMock(return_value=notes)):
+                run = await self.post("notes", "where do we build?")
+            self.assertEqual(run["recall"]["reason"], "project")
+            self.assertIn("PRIVATE-LAB", encode(self.gateway.generate.await_args.args[2]))
+            self.assertTrue(self.gateway.generate.await_args.kwargs["local_only"])
+            self.assertEqual(self.gateway.generate.await_args.kwargs["tools"], [])
+            self.assertNotIn("PRIVATE-LAB", encode(self.store.compact("notes")))
 
     async def test_document_retrieval_provenance_and_local_fallback(self):
         async with self.service() as api:

@@ -319,7 +319,7 @@ export function Timeline({run,events,busy,act,history,visit,loaded,remember}:{
         <Findings review={run.review}/>
       </div>}
     {reply&&<Reply text={reply} team={run.mode==='team'} complete={run.state==='completed'}/>}
-    <Lesson key={'lesson-'+run.id} run={run} remember={remember}/>
+    <Lesson key={'lesson-'+run.id} run={run} local={events.some(e=>e.kind==='local_memory_source')} remember={remember}/>
     <PendingReview run={run} act={act} busy={busy}/>
     {run.state==='inferring'&&<div className="row muted"><CircleDashed className="spin"/>正在生成</div>}
     {run.state==='paused'&&<section className="pause-point row spread">
