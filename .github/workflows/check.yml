@@ -5,6 +5,7 @@ permissions:
 jobs:
   check:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -27,6 +28,13 @@ jobs:
       - run: rustup show
       - run: python -m pip install -r agentflow/requirements.txt
       - run: python scripts/build.py
+      - name: Use a canonical Windows test directory
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          "TEMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "PYTHONUTF8=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - run: python scripts/first_launch_check.py
       - run: python scripts/check.py
       - name: Recover an edit and a test after abrupt daemon exits

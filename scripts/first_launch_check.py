@@ -41,7 +41,7 @@ def check_new_window(base):
                 result = studio.main()
             except SystemExit as exc:
                 result = exc.code
-            assert result == {"MIAO_READY":0,"MIAO_SETUP":1,"MIAO_PRIVATE":2,"MIAO_MISSING":1}[expected]
+            assert result == {"MIAO_READY":0,"MIAO_SETUP":1,"MIAO_PRIVATE":2,"MIAO_MISSING":1}[expected], (expected, result, output.getvalue().strip())
         assert output.getvalue().strip() == expected
 
     def services(work, state, config, cfg, token, **options):
@@ -130,4 +130,5 @@ if __name__=="__main__":
     if not __debug__:
         raise SystemExit("run without -O")
     with TemporaryDirectory(prefix="miao-first-") as tmp:
-        print(json.dumps(check(Path(tmp))))
+        # Match studio.ROOT even when Windows supplies an 8.3 alias for TEMP.
+        print(json.dumps(check(Path(tmp).resolve())))
