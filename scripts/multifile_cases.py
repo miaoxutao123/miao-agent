@@ -1,6 +1,7 @@
 """Two independent behaviours in a single upstream commit, with a pinned test corpus."""
 from dataclasses import dataclass
 from hashlib import sha256
+import sys
 
 from engineering_cases import Fault, Project
 from repository_cases import Snapshot
@@ -10,7 +11,9 @@ PARENT = Snapshot("7194daeb5a951a2c1d54bd909968323912f941d8", "794de740813482ed8
 FIX = Snapshot("5bc89eda4e1dd4bab05ec0d20e5962d56d1786d9", "0d4a2cd220f44b8cfd6a1d3430b1c82e2d9b7336cb53841328b760030ef00b21")
 CORPUS = Snapshot("27837d38aa7cc9ff385ed1316a8fef68394395dd", "e5bca644f66f928cb1cf45246cfe40dcc58b5271f311c55278bcbafa876fe84f")
 KNOWN = {
-    "tests/test_items.py::test_dates_behave_like_dates": "AssertionError",
+    # Before 3.13 the date subclass compares equal to datetime, reaching the old
+    # Date.replace constructor error. Newer Python fails the earlier equality check.
+    "tests/test_items.py::test_dates_behave_like_dates": "TypeError" if sys.version_info < (3, 13) else "AssertionError",
     "tests/test_items.py::test_times_behave_like_times": "TypeError",
     "tests/test_api.py::test_pathlib": "AssertionError",
 }

@@ -1,67 +1,98 @@
 name: miao-check
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+
+concurrency:
+  group: miao-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    name: ${{ matrix.suite }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+        suite: [check, quality]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: gateway/go.mod
           cache-dependency-path: gateway/go.sum
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+          cache: pip
+          cache-dependency-path: agentflow/requirements.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
-      - run: npm ci --prefix lsp --ignore-scripts --no-fund --no-audit
-      - run: npm ci --prefix desktop --ignore-scripts --no-fund --no-audit
-      - run: npm run build --prefix desktop
-      - run: python -B scripts/notices.py
-      - run: rustup show
-      - run: python -m pip install -r agentflow/requirements.txt
-      - run: python scripts/build.py
-      - name: Use a canonical Windows test directory
+          cache: npm
+          cache-dependency-path: |
+            lsp/package-lock.json
+            desktop/package-lock.json
+      - name: Use the canonical Windows test directory
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          "TEMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "TMP=$env:RUNNER_TEMP" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "PYTHONUTF8=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - run: python scripts/first_launch_check.py
-      - run: python scripts/check.py
+          "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+          "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+      - run: npm ci --prefix lsp --ignore-scripts --no-fund --no-audit
+      - if: matrix.suite == 'check'
+        run: npm ci --prefix desktop --ignore-scripts --no-fund --no-audit
+      - if: matrix.suite == 'check'
+        run: npm run build --prefix desktop
+      - if: matrix.suite == 'check'
+        run: python -B scripts/notices.py
+      - run: rustup show
+      - run: python -m pip install -r agentflow/requirements.txt
+      - id: build
+        run: python scripts/build.py
+      - if: matrix.suite == 'check'
+        run: python scripts/first_launch_check.py
+      - if: matrix.suite == 'check'
+        run: python scripts/check.py
       - name: Recover an edit and a test after abrupt daemon exits
+        if: matrix.suite == 'check'
         run: python scripts/checkpoint_crash_check.py
-      - run: python scripts/quality_check.py --output .runtime/quality-offline.json
-      - name: Exercise pinned Python, Go and Rust source regressions
-        run: python scripts/engineering_check.py --output .runtime/engineering-offline.json --html .runtime/engineering-offline.html
-      - name: Replay historical repository fixes and check blinded review fixtures
-        run: python scripts/repository_check.py --output .runtime/repository-offline.json --html .runtime/repository-offline.html
+
+      # Run each independent benchmark even if another fails. The job still fails.
       - name: Verify both files in TOMLKit table ownership repair
-        run: python scripts/multifile_check.py --case tomlkit_tables --output .runtime/tomlkit-tables.json --html .runtime/tomlkit-tables.html
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/multifile_check.py --case tomlkit_tables --output dist/ci-reports/tomlkit-tables.json --html dist/ci-reports/tomlkit-tables.html
       - name: Verify both files in TOML encoder and decoder repair
-        run: python scripts/multifile_check.py --case toml_codec --output .runtime/toml-codec.json --html .runtime/toml-codec.html
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/multifile_check.py --case toml_codec --output dist/ci-reports/toml-codec.json --html dist/ci-reports/toml-codec.html
+      - name: Check offline quality
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/quality_check.py --output dist/ci-reports/quality-offline.json
+      - name: Exercise pinned Python, Go and Rust source regressions
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/engineering_check.py --output dist/ci-reports/engineering-offline.json --html dist/ci-reports/engineering-offline.html
+      - name: Replay historical repairs and check blinded review fixtures
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/repository_check.py --output dist/ci-reports/repository-offline.json --html dist/ci-reports/repository-offline.html
       - name: Replay blind and guided upstream Python and Go repairs
-        run: python scripts/discovery_check.py --paired --output .runtime/discovery-offline.json --html .runtime/discovery-offline.html
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/discovery_check.py --paired --output dist/ci-reports/discovery-offline.json --html dist/ci-reports/discovery-offline.html
       - name: Compare isolated repair candidates
-        run: python scripts/candidate_check.py --case pointer_index --count 3 --output .runtime/candidate-offline.json --html .runtime/candidate-offline.html
-      - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        run: python scripts/candidate_check.py --case pointer_index --count 3 --output dist/ci-reports/candidate-offline.json --html dist/ci-reports/candidate-offline.html
+      - name: Upload offline results
+        if: ${{ !cancelled() && matrix.suite == 'quality' && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quality-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
           path: |
-            .runtime/quality-offline.json
-            .runtime/engineering-offline.json
-            .runtime/engineering-offline.html
-            .runtime/repository-offline.json
-            .runtime/repository-offline.html
-            .runtime/tomlkit-tables.*
-            .runtime/toml-codec.*
-            .runtime/discovery-offline.*
+            dist/ci-reports/*.json
+            dist/ci-reports/*.html

@@ -7,7 +7,7 @@ import httpx
 from miao.tui import MiaoApp
 from miao.tui_recall import Settings, Preview, Proposal, source_note
 from miao.tui_views import Details, Picker
-from test_tui import command, response, until
+from test_tui import command, mounted_screen, response, until
 
 
 class RecallTerminal(unittest.IsolatedAsyncioTestCase):
@@ -40,14 +40,24 @@ class RecallTerminal(unittest.IsolatedAsyncioTestCase):
                              total=1,pending_total=1))
 
     async def pick(self,pilot,heading,match=""):
-        await until(lambda:isinstance(self.app.screen,Picker) and heading in self.app.screen.heading)
-        self.app.screen.query_one("#search").value=match
+        picker=await mounted_screen(self.app,Picker,heading)
+        picker.query_one("#search").value=match
         await pilot.pause()
         await pilot.press("enter")
 
     async def begin(self,pilot):
         await until(lambda:self.app.workspace)
         await command(self.app,pilot,"项目记忆")
+
+    async def test_pick_immediately_after_push(self):
+        async with self.app.run_test(size=(99,30)) as pilot:
+            await until(lambda:self.app.workspace)
+            selected=[]
+            # Deliberately do not yield between push_screen and pick.
+            self.app.push_screen(Picker("项目记忆",[("设置","settings"),("已确认","items")]),selected.append)
+            await self.pick(pilot,"项目记忆","已确认")
+            await until(lambda:selected)
+            self.assertEqual(selected,["items"])
 
     async def test_review_cancel_update_forget(self):
         app=self.app
@@ -57,7 +67,7 @@ class RecallTerminal(unittest.IsolatedAsyncioTestCase):
                 await self.pick(pilot,"项目记忆","待核对")
                 await self.pick(pilot,"待核对")
                 await self.pick(pilot,"管理项目记忆","采用")
-                await until(lambda:isinstance(app.screen,Details))
+                await mounted_screen(app,Details)
                 self.assertIn("松绿",str(app.screen.content))
                 self.assertIn("浅黄",str(app.screen.content))
                 self.assertFalse(self.calls)
@@ -68,7 +78,7 @@ class RecallTerminal(unittest.IsolatedAsyncioTestCase):
             await self.pick(pilot,"项目记忆","已确认")
             await self.pick(pilot,"已确认")
             await self.pick(pilot,"管理项目记忆","遗忘")
-            await until(lambda:isinstance(app.screen,Details))
+            await mounted_screen(app,Details)
             await pilot.click("#confirm")
             await until(lambda:len(self.calls)==2)
             self.assertEqual(self.calls,[dict(action="accept",id="p",previous_sha256="a"*64),
@@ -79,20 +89,20 @@ class RecallTerminal(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(105,32)) as pilot:
             await self.begin(pilot)
             await self.pick(pilot,"项目记忆","设置")
-            await until(lambda:isinstance(app.screen,Settings))
+            await mounted_screen(app,Settings)
             await pilot.click("#recall-enabled")
             await pilot.click("#recall-knowledge")
             await pilot.click("#recall-save")
             await self.pick(pilot,"项目记忆","新增")
-            await until(lambda:isinstance(app.screen,Proposal))
+            await mounted_screen(app,Proposal)
             app.screen.query_one("#recall-key").value="观测位置"
             app.screen.query_one("#recall-text").load_text("东侧")
             await pilot.click("#recall-save")
             await self.pick(pilot,"项目记忆","试查")
-            await until(lambda:isinstance(app.screen,Preview))
+            await mounted_screen(app,Preview)
             app.screen.query_one("#recall-query").value="主题"
             await pilot.press("enter")
-            await until(lambda:isinstance(app.screen,Details))
+            await mounted_screen(app,Details)
             self.assertIn("松绿",str(app.screen.content))
             self.assertEqual(self.calls,[dict(action="configure",enabled=True,knowledge=True,suggest=False),
                  dict(action="propose",key="观测位置",text="东侧"),dict(action="preview",query="主题")])
@@ -106,6 +116,6 @@ class RecallTerminal(unittest.IsolatedAsyncioTestCase):
             await command(app,pilot,"项目记忆")
             await self.pick(pilot,"项目记忆","本轮")
             await self.pick(pilot,"本轮依据","巡检")
-            await until(lambda:isinstance(app.screen,Details))
+            await mounted_screen(app,Details)
             self.assertIn("雨后追加巡检",str(app.screen.content))
             self.assertEqual(self.calls,[dict(action="resolve",run_id="r",label="R1")])

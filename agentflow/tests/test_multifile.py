@@ -1,4 +1,5 @@
 """Two independently necessary production edits, complete upstream tests and bounded approvals."""
+from datetime import date, datetime
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -101,6 +102,16 @@ class Heritage(unittest.TestCase):
         self.assertTrue(check.complete(valid, proof))
         for key, bad in (("collected", 835), ("failed", 1), ("errors", 1), ("xfailed", 1), ("xpassed", 1), ("skipped", 1)):
             self.assertFalse(check.complete(valid | {key: bad}, proof))
+
+    def test_date_xfail_matches_the_interpreters_date_subclass_comparison(self):
+        class LegacyDate(date):
+            pass
+
+        reaches_replace = LegacyDate(2018, 7, 23) == datetime(2018, 7, 23)
+        self.assertEqual(cases.KNOWN["tests/test_items.py::test_dates_behave_like_dates"],
+                         "TypeError" if reaches_replace else "AssertionError")
+        self.assertEqual(cases.KNOWN["tests/test_items.py::test_times_behave_like_times"], "TypeError")
+        self.assertEqual(cases.KNOWN["tests/test_api.py::test_pathlib"], "AssertionError")
 
     def test_green_requires_complete_execution_without_skips_or_unexpected_passes(self):
         for log, verified, green in (("23 passed", True, True),

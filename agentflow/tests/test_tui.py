@@ -29,10 +29,17 @@ async def until(condition):
             await asyncio.sleep(.03)
 
 
+async def mounted_screen(app, screen_type, heading=""):
+    # Textual pushes the screen onto the stack before composing its children.
+    await until(lambda: isinstance(app.screen, screen_type) and app.screen.is_mounted
+                and (not heading or heading in app.screen.heading))
+    return app.screen
+
+
 async def command(app, pilot, name):
     await pilot.press("ctrl+p")
-    await until(lambda: isinstance(app.screen, Picker))
-    app.screen.query_one("#search").value = name
+    picker = await mounted_screen(app, Picker)
+    picker.query_one("#search").value = name
     await pilot.pause()
     await pilot.press("enter")
 
@@ -245,7 +252,7 @@ class TTYSuite(unittest.IsolatedAsyncioTestCase):
             await until(lambda: isinstance(app.screen, TeamModels))
             for target, name in (("#team-planner", "local"), ("#team-add", "reader"), ("#team-add", "local")):
                 await pilot.click(target)
-                await until(lambda: isinstance(app.screen, Picker))
+                await mounted_screen(app, Picker)
                 if target == "#team-planner":
                     self.assertEqual([x[1] for x in app.screen.rows], ["", "local"])
                     self.assertIn("排队 2", app.screen.rows[1][0])
@@ -501,6 +508,7 @@ class TTYSuite(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(130, 35)) as pilot:
             await until(lambda: app.index_rows)
             await command(app, pilot, "前序任务")
+            await mounted_screen(app, Picker)
             app.screen.query_one("#search").value = "demo"
             await pilot.pause()
             await pilot.press("enter", "f6", "f6", "f6")

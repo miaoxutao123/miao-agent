@@ -5,8 +5,8 @@ import httpx
 import test_tui_recall as b8
 from miao.tui import MiaoApp
 from miao.tui_recall import Proposal
-from miao.tui_views import Picker,Details
-from test_tui import response,until
+from miao.tui_views import Details
+from test_tui import mounted_screen,response,until
 
 
 class TermLearning(unittest.IsolatedAsyncioTestCase):
@@ -53,17 +53,17 @@ class TermLearning(unittest.IsolatedAsyncioTestCase):
                 await self.pick(p,"管理项目记忆",action)
                 if action=="恢复":
                     await self.pick(p,"版本记录","此前方案")
-                    await until(lambda:isinstance(self.app.screen,Details))
+                    await mounted_screen(self.app,Details)
                     self.assertIn("当前方案",str(self.app.screen.content))
                     await p.click("#confirm")
             await self.pick(p,"项目记忆","待核对")
             await self.pick(p,"待核对")
             await self.pick(p,"管理项目记忆","合并")
-            await until(lambda:isinstance(self.app.screen,Proposal))
+            await mounted_screen(self.app,Proposal)
             self.assertTrue(self.app.screen.query_one("#recall-key").disabled)
             self.app.screen.query_one("#recall-text").load_text("含附表的方案")
             await p.click("#recall-save")
-            await until(lambda:isinstance(self.app.screen,Details))
+            await mounted_screen(self.app,Details)
             self.assertEqual(len(self.calls),3)
             await p.click("#confirm")
             await until(lambda:len(self.calls)==4)
@@ -81,18 +81,18 @@ class TermLearning(unittest.IsolatedAsyncioTestCase):
             await command(self.app,p,"项目记忆")
             await self.pick(p,"项目记忆","本轮依据")
             await self.pick(p,"本轮依据")
-            await until(lambda:isinstance(self.app.screen,Details))
+            await mounted_screen(self.app,Details)
             await p.click("#confirm")
             await self.pick(p,"评价","更正")
-            await until(lambda:isinstance(self.app.screen,Proposal))
+            await mounted_screen(self.app,Proposal)
             self.app.screen.query_one("#recall-text").load_text("更正后的值")
             await p.click("#recall-save")
-            await until(lambda:isinstance(self.app.screen,Details))
+            await mounted_screen(self.app,Details)
             self.assertEqual(len(self.calls),1)
             await p.click("#confirm")
             await self.pick(p,"项目记忆","提炼")
             await self.pick(p,"经验类型","成功")
-            await until(lambda:isinstance(self.app.screen,Proposal))
+            await mounted_screen(self.app,Proposal)
             self.app.screen.query_one("#recall-key").value="装配"
             self.app.screen.query_one("#recall-text").load_text("先确认装配方向")
             await p.click("#recall-save")
