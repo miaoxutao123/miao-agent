@@ -18,7 +18,7 @@ def model_label(name, info):
         def cost(field):
             return f"{price[field] / 1_000_000:.6f}".rstrip("0").rstrip(".")
         rate = f" · 每百万 Token 输入 {cost('input_micros_per_million')} / 输出 {cost('output_micros_per_million')}"
-    route = " · 本机 Strata" if info.get("local_strata") else " · 经代理连接" if info.get("via_proxy") else ""
+    route = " · 经代理连接" if info.get("via_proxy") else ""
     if (after := info.get("retry_at")) and after > time():
         route += " · 上游限流，" + datetime.fromtimestamp(after).strftime("%m-%d %H:%M:%S") + " 后重试"
     return plain(f"{name} · {capability}{load} · 排队 {info.get('queued', 0)}{window}{rate}{route}")

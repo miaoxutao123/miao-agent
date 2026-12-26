@@ -97,7 +97,7 @@ class Terminal(unittest.IsolatedAsyncioTestCase):
             if req.method!="GET":
                 writes.append(req.url.path)
             if req.url.path.endswith("/workspace"):
-                return httpx.Response(200,json={"workspace":"isolated","demo":True,"demo_reason":"no_strata"})
+                return httpx.Response(200,json={"workspace":"isolated","demo":True,"demo_reason":"no_model"})
             if req.url.path.endswith("/tools"):
                 started.set()
                 await gate.wait()
@@ -107,7 +107,7 @@ class Terminal(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(68,24)) as pilot:
             await pilot.pause()
             self.assertIn("离线演示",str(app.home.query_one("#header",Static).content))
-            self.assertIn("未连接本机 Strata",str(app.home.query_one("#content",Static).content))
+            self.assertIn("Ctrl+P 搜索「模型与 API」",str(app.home.query_one("#content",Static).content))
             await pilot.press("ctrl+p")
             await asyncio.wait_for(started.wait(),2)
             self.assertIsInstance(app.screen,Picker)

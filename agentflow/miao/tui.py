@@ -408,8 +408,8 @@ class MiaoApp(App):
             content.append(plain(view.get("text", "准备好开始工作。")) + "\n", MINT)
             if not view:
                 if self.demo:
-                    if self.demo_reason == "no_strata":
-                        content.append("\n未连接本机 Strata，当前为离线演示。\n", GOLD)
+                    content.append("\n当前为离线演示，使用固定回复。\n", GOLD)
+                    content.append("Ctrl+P 搜索「模型与 API」，保存默认配置后重启。\n", MINT)
                     content.append("\n1  F1 核对工作区，保持单人模式。\n"
                                    "2  输入 demo 并按 F10，演示读取「说明.txt」与写入审批。\n"
                                    "3  F7 核对写入「结果.txt」的请求。仅练习时可拒绝。\n", GRAY)
@@ -478,17 +478,22 @@ class MiaoApp(App):
     def action_focus_log(self):
         self.home.query_one("#transcript").focus()
 
+    def action_model_setup(self):
+        from .tui_setup import ModelSetup
+        self.push_screen(ModelSetup())
+
     def action_guide(self):
         text = Text("开始一项任务\n", "bold " + MINT)
         if self.demo:
             text.append("离线演示使用模拟模型。F1 核对工作区后，在单人模式下发送 demo。\n"
                         "这会在当前工作区演示读取「说明.txt」并申请写入「结果.txt」。\n"
                         "若只想熟悉流程，按 F7 查看请求后可以拒绝写入。\n"
-                        "需要真实推理时请启动本机 Strata，确认服务可用后重新启动 Miao。\n", GOLD)
+                        "Ctrl+P 搜索「模型与 API」，填写服务地址并拉取模型，设为默认后重启。\n", GOLD)
         else:
             text.append("F1 核对工作区。第一次使用可直接输入「请先解释这个项目，再给出建议」。\n")
         text.append("Enter 换行，F10 或 Ctrl+Enter 发送。Ctrl+N 新建会话，F2 选择会话，F3 浏览历史。\n")
         text.append("\n选择模式与工具\n", "bold " + MINT)
+        text.append("Ctrl+P 搜索「模型与 API」，配置地址、密钥和模型。默认配置在重启后生效。\n")
         text.append("真实模型可用时按 F6 切换单人、团队、编码或隔离开发。隔离开发需可用的 Git 项目。\n"
                     "用 Ctrl+P 查找模型、跨应用任务、知识库、项目记忆、媒体和语音。\n"
                     "跨应用任务需先选定允许使用的程序。团队模式可能外发材料并产生费用。\n")
@@ -984,6 +989,7 @@ class MiaoApp(App):
             source = "tools?mode=code" if self.next_mode in CODING else "tools"
             test_name = "Python 单元测试" if self.test_profile == "python_unittest" else self.test_profile
             items = [("新建会话", "new_session"), ("使用指南 · Ctrl+K", "guide"), ("关于 Miao · 版本与许可", "about"),
+                     ("模型与 API · 配置网关、密钥与默认模型", "model_setup"),
                      ("历史记录", "runs"), ("作业与日志", "jobs"),
                      ("切换消息模式 · F6", "toggle_team"), ("审批详情", "review"), ("继续或核对运行", "resume"),
                      ("工作区与受监督 Auto · 智能监督与自主工程 · F1", "workspace_panel"),
