@@ -13,7 +13,10 @@ use windows_sys::Win32::UI::{
 };
 
 // A worker STA keeps both the native folder dialog and launcher startup off the UI thread.
-fn choose_workspace(owner: isize) -> ::windows::core::Result<Option<PathBuf>> {
+pub(super) fn choose_workspace(
+    owner: isize,
+    skill: bool,
+) -> ::windows::core::Result<Option<PathBuf>> {
     use ::windows::{
         core::w,
         Win32::{
@@ -43,8 +46,16 @@ fn choose_workspace(owner: isize) -> ::windows::core::Result<Option<PathBuf>> {
                     | FOS_NOCHANGEDIR
                     | FOS_DONTADDTORECENT,
             )?;
-            dialog.SetTitle(w!("Miao · 在新窗口打开可信项目"))?;
-            dialog.SetOkButtonLabel(w!("打开工作区"))?;
+            dialog.SetTitle(if skill {
+                w!("Miao · 选择含 SKILL.md 的目录")
+            } else {
+                w!("Miao · 在新窗口打开可信项目")
+            })?;
+            dialog.SetOkButtonLabel(if skill {
+                w!("选择目录")
+            } else {
+                w!("打开工作区")
+            })?;
             if let Err(e) = dialog.Show(Some(HWND(owner as _))) {
                 if e.code() == ERROR_CANCELLED.to_hresult() {
                     return Ok(None);
@@ -99,7 +110,7 @@ pub fn open_workspace(owner: isize, recent: Option<String>) -> Result<bool, Stri
     use std::io::{BufRead, BufReader};
     let target = match recent {
         Some(id) => WorkspaceTarget::Recent(id),
-        None => match choose_workspace(owner).map_err(|e| e.to_string())? {
+        None => match choose_workspace(owner, false).map_err(|e| e.to_string())? {
             Some(path) => WorkspaceTarget::Selected(path),
             None => return Ok(false),
         },

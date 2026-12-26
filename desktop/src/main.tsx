@@ -2,6 +2,8 @@ import {memo,useCallback,useLayoutEffect,useEffect,useRef,useState} from 'react'
 import {Guide,Help,DemoNote,isDemo,sampleText,useGuide} from './welcome'
 import {ChevronDown,CircleHelp,LayoutGrid,SlidersHorizontal} from 'lucide-react'
 import {GatewaySetup} from './gateway-setup'
+import {Extensions,pageMenu,type ExtensionPage} from './extensions'
+import {Puzzle,PanelsTopLeft} from 'lucide-react'
 import {createRoot} from 'react-dom/client'
 import {flushSync} from 'react-dom'
 import {Activity,ArrowDown,ArrowUp,Cloud,CodeXml,FileSearch,GitBranch,History,KeyRound,Menu,Monitor,PanelLeft,PanelRight,Square,
@@ -109,6 +111,13 @@ function App(){
   const settings=usePreferences()
   const guide=useGuide()
   const [gateway,configure]=useState(false)
+  const [extension,setExtension]=useState<'mcp'|`page:${string}`>()
+  const [pages,setPages]=useState<ExtensionPage[]>([])
+  function refreshPages(){void pageMenu().then(setPages).catch(()=>setPages([]))}
+  useEffect(refreshPages,[])
+  function showExtensions(page?:ExtensionPage){
+    setQuery('');expand(false);setOpen('');setExtension(page?`page:${page.id}`:'mcp')
+  }
   function openModels(){configure(true);setOpen('')}
   const [expanded,expand]=useState(false)
   const review=useSecretReview()
@@ -322,6 +331,8 @@ function App(){
   }
   const tools=[
     ...workspaces.map(t=>({...t,run:()=>tool(t.id)})),
+    {id:'extensions',title:'扩展',Icon:Puzzle,run:()=>showExtensions()},
+    ...pages.map(p=>({id:'page:'+p.id,title:p.title,Icon:PanelsTopLeft,run:()=>showExtensions(p)})),
     {id:'parallel',title:'并行编码',Icon:Workflow,run:()=>utility('parallel')},
     {id:'overview',title:'运行监控',Icon:Activity,run:()=>utility('overview')},
     {id:'checkpoint',title:'任务断点',Icon:History,run:()=>utility('checkpoint')},
@@ -329,13 +340,20 @@ function App(){
   ]
   const frequent=['workflows','knowledge','parallel']
   const groups=[['资料与记忆','library','recall'],['创作与感知','media','voice','perception'],
-    ['项目管理','overview','checkpoint','capabilities','variables']]
+    ['项目管理','overview','checkpoint','extensions','capabilities','variables']]
   const matching=tools.filter(t=>match(t.title+' '+t.id))
   function launchers(rows:typeof tools){
     return rows.map(({id,title,Icon,run})=><button key={id} type="button" disabled={busy}
-      aria-pressed={id==='parallel'?parallel:undefined} onClick={run}><Icon/>{title}</button>)
+      aria-pressed={id==='parallel'?parallel:undefined} onClick={run} title={id.startsWith('page:')?title:undefined}><Icon/><span className="cut">{title}</span></button>)
   }
-  return <>{gateway&&<GatewaySetup demo={isDemo(ws)} close={()=>configure(false)}/>}{review.dialog}
+  const canFill=!busy&&!waiting&&!code&&!job&&!draft.text&&!draft.related&&!draft.paths?.length
+  return <>{extension&&<Extensions initial={extension} close={()=>setExtension(undefined)} changed={refreshPages}
+    onDraft={canFill?text=>{
+      if(!canFill)return
+      change({text,auto:undefined,limited:false});setExtension(undefined)
+      requestAnimationFrame(()=>input.current?.focus())
+    }:undefined}/>}
+  {gateway&&<GatewaySetup demo={isDemo(ws)} close={()=>configure(false)}/>}{review.dialog}
   {guide.page&&<Help {...settingsForGuide} page={guide.page} change={guide.setPage} close={closeHelp}/>}
 
   <main inert={sending.current} className={['layout',open,collapsed&&'collapsed',details&&'pinned'].filter(Boolean).join(' ')}>
@@ -364,7 +382,7 @@ function App(){
       <div className="scroll">
         <div className="tools-nav">
           {query?launchers(matching):<>
-            {launchers(tools.filter(t=>frequent.includes(t.id)))}
+            {launchers(tools.filter(t=>frequent.includes(t.id)||t.id.startsWith('page:')))}
             <button aria-expanded={expanded} aria-controls="tool-groups" onClick={()=>expand(!expanded)}>
               <LayoutGrid/><span className="grow">更多工具</span><ChevronDown className="turn-chevron"/></button>
             <div id="tool-groups" hidden={!expanded}>{expanded&&groups.map(([group,...ids])=><div key={group}>
@@ -389,7 +407,7 @@ function App(){
       </div>
       <div className="connection row"><span className={'grow '+(offline?'bad':'online')}>{offline?'服务未连接':ws?'AgentFlow 在线':'正在连接'}</span>
         <button aria-label="帮助与关于" aria-haspopup="dialog" title="帮助与关于 (F1)" onClick={()=>{guide.setPage('guide');setOpen('')}}><CircleHelp/></button>
-        <PreferencesPanel {...settings} onHelp={guide.setPage} onModels={openModels}/>
+        <PreferencesPanel {...settings} onHelp={guide.setPage} onModels={openModels} onExtensions={()=>showExtensions()}/>
         <Notifications sessions={sessions.value} run={run} enabled={settings.value.notify} setEnabled={notify=>settings.update({notify})}/>
         <button aria-label="刷新" title="刷新" onClick={refresh}><RotateCw/></button></div>
     </nav>

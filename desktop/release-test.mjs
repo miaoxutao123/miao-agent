@@ -20,6 +20,7 @@ await page.addInitScript(()=>{
   window.__TAURI_INTERNALS__={invoke:async(command,{path,body}={})=>{
     window.trace.push({command,path,body})
     if(command==='open_project_home')return true
+    if(command==='extensions_setup')return {ok:true,pages:[]}
     if(command!=='agent')throw Error('Unexpected call: '+command)
     const demo=localStorage.getItem('ui-test-demo')==='yes'
     const workspace={project:demo?'demo':'strata',workspace:'E:/Projects/CoastalLab',tools:5,skills:2,

@@ -56,15 +56,20 @@ fn exchange(request: Value) -> Result<Value, String> {
             cmd.env(name, value);
         }
     }
+    cmd.arg("-profiles").arg(file).arg("-setup");
+    let mut reply = communicate(cmd, request)?;
+    reply["active_session"] = env::var("MIAO_SETUP_ACTIVE").unwrap_or_default().into();
+    reply["can_relaunch"] = can_restart().into();
+    Ok(reply)
+}
+
+fn communicate(mut cmd: Command, request: Value) -> Result<Value, String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000);
     }
     let mut child = cmd
-        .arg("-profiles")
-        .arg(file)
-        .arg("-setup")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -76,11 +81,61 @@ fn exchange(request: Value) -> Result<Value, String> {
     if sent.is_err() || !result.status.success() {
         return Err("网关设置请求失败".into());
     }
-    let mut reply: Value =
-        serde_json::from_slice(&result.stdout).map_err(|_| "网关设置回执无效")?;
-    reply["active_session"] = env::var("MIAO_SETUP_ACTIVE").unwrap_or_default().into();
-    reply["can_relaunch"] = can_restart().into();
+    let reply: Value = serde_json::from_slice(&result.stdout).map_err(|_| "网关设置回执无效")?;
     Ok(reply)
+}
+
+#[tauri::command]
+pub async fn extensions_setup(request: Value) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let file = std::path::PathBuf::from(
+            env::var_os("MIAO_SETUP_FILE").ok_or("请从工作台启动扩展设置")?,
+        );
+        let (script, storage) = match request["kind"].as_str() {
+            Some("skill" | "mcp") => ("extensions_setup.py", "extensions.dat"),
+            Some("page") => ("page_setup.py", "pages.json"),
+            _ => return Err("未知的扩展类型".into()),
+        };
+        let exe = env::current_exe().map_err(|_| "无法定位工作台")?;
+        let root = exe
+            .parent()
+            .and_then(|p| p.parent())
+            .ok_or("缺少安装目录")?;
+        let python = root.join("runtime/python.exe");
+        let mut cmd = Command::new(if python.is_file() {
+            python
+        } else {
+            root.join(".venv/Scripts/python.exe")
+        });
+        cmd.current_dir(root)
+            .args(["-E", "-s", "-B", "-X", "utf8"])
+            .arg(root.join("scripts").join(script))
+            .arg("--file")
+            .arg(file.with_file_name(storage))
+            .env_remove("MIAO_DAEMON_TOKEN")
+            .env_remove("MIAO_PORT")
+            .env_remove("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+        communicate(cmd, request)
+    })
+    .await
+    .map_err(|_| "无法启动扩展设置".to_string())?
+}
+
+#[tauri::command]
+pub async fn choose_skill_folder(window: tauri::Window) -> Result<Option<String>, String> {
+    #[cfg(windows)]
+    {
+        let owner = window.hwnd().map_err(|_| "无法打开目录选择器")?.0 as isize;
+        tauri::async_runtime::spawn_blocking(move || {
+            super::windows::choose_workspace(owner, true)
+                .map(|folder| folder.map(|p| p.to_string_lossy().to_string()))
+                .map_err(|_| "目录选择失败".to_string())
+        })
+        .await
+        .map_err(|_| "无法选择目录".to_string())?
+    }
+    #[cfg(not(windows))]
+    Err("请手动填写目录".into())
 }
 
 #[tauri::command]

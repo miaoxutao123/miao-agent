@@ -339,6 +339,8 @@ fn main() {
             open_workspace,
             open_project_home,
             gateway_setup::gateway_setup,
+            gateway_setup::extensions_setup,
+            gateway_setup::choose_skill_folder,
             gateway_setup::gateway_relaunch,
             attention,
             save_report

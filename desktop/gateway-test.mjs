@@ -20,7 +20,12 @@ await page.addInitScript(token=>{
   window.calls=[]
   window.leaked=false
   window.restarts=0
+  window.menuLoads=0
   window.__TAURI_INTERNALS__={invoke:async(command,{path,body,request}={})=>{
+    if(command==='extensions_setup'&&request?.kind==='page'&&request.action==='list'){
+      window.menuLoads++
+      return {ok:true,pages:[{id:'notes',title:'工具笔记',enabled:true},{id:'old',title:'停用页面',enabled:false}]}
+    }
     if(command==='gateway_relaunch'){
       window.restarts++
       if(window.restarts===1)throw '仍有活动任务，暂不能重启。'
@@ -67,6 +72,11 @@ const overflow=async width=>{
 }
 try{
   await page.goto(pathToFileURL(resolve(root,'dist/index.html')).href)
+  await button('工具笔记',page).waitFor()
+  assert.equal(await button('停用页面',page).count(),0)
+  await click('更多工具',page)
+  await button('扩展',page).waitFor()
+  await click('更多工具',page)
   await click('模型与 API',page.getByRole('region',{name:'快速上手'}))
   await field('API Base').waitFor()
   for(const name of ['API Base','代理地址','API Key','模型名称'])assert.equal(await field(name).inputValue(),'')
@@ -148,6 +158,7 @@ try{
   await click('关闭模型设置')
   await click('设置',page)
   await page.getByLabel('主题',{exact:true}).selectOption('dark')
+  await button('扩展',page.getByRole('dialog',{name:'设置'})).waitFor()
   await click('模型与 API',page.getByRole('dialog',{name:'设置'}))
   await dialog.locator('summary').click()
   await shot('advanced-dark')
@@ -169,6 +180,7 @@ try{
   await click('确认重启')
   await dialog.getByText('正在重启 Miao…').waitFor()
   assert.equal(await page.evaluate(()=>window.restarts),2)
+  assert.equal(await page.evaluate(()=>window.menuLoads),1)
   assert.equal(await page.evaluate(t=>window.leaked||JSON.stringify(localStorage).includes(t)||JSON.stringify(sessionStorage).includes(t)||location.href.includes(t)||document.body.innerText.includes(t),fake),false)
   assert.deepEqual(errors,[])
   console.log('PASS auto protocol, search, multi-select, batch add, reuse, manual IDs, custom bridge, extensions, key protection, activation, deletion, relaunch, narrow layouts')

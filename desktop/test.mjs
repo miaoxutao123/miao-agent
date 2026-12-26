@@ -425,6 +425,7 @@ async function localServer(){
  return server
 }
 async function bridge(method,{path,body,state,content,jsonl}={}){
+ if(method==='extensions_setup')return {ok:true,pages:[]}
  if(method==='project_study'){
    assert.equal(path,undefined); assert.equal(body,undefined)
    return bridge('agent',{path:'project/study'})
