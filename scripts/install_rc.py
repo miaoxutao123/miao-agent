@@ -189,6 +189,8 @@ def install(root,archive,expected):
                 version=unpack(package,stage)
             dest=release(root,version)
             if version==info["active"] and info["versions"][version]==actual:
+                if (stage/"Miao.exe").is_file() and not (root/"Miao.exe").exists():
+                    write_atomic(root/"Miao.exe",(stage/"Miao.exe").read_bytes())
                 return info
             require(not dest.exists() and version not in info["versions"],"release exists, no overwrite")
             if info["active"]:
@@ -215,6 +217,9 @@ def install(root,archive,expected):
             if not info["active"]:
                 write_atomic(root/"Miao.cmd",launcher(version,"run -- "))
                 write_atomic(root/"Miao-Install.cmd",launcher(version,""))
+            # The native, version-aware launcher is optional in packages before 1.1.
+            if (dest/"Miao.exe").is_file():
+                write_atomic(root/"Miao.exe",(dest/"Miao.exe").read_bytes())
             return switch(root,info,version)
 
 

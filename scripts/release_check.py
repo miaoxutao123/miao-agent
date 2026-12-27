@@ -124,12 +124,13 @@ def packages(source, portable, version, tag):
     for name in shared:
         require(read(name) == installed(name), f"portable source mismatch in {name}")
     versions(read, version)
-    require(BINARIES | RUNTIME <= win, "missing portable binary or license")
+    entries = BINARIES if version == "1.0.0" else BINARIES | {"Miao.exe"}
+    require(entries | RUNTIME <= win, "missing portable binary or license")
     for name in win - shared:
-        require(name in BINARIES | RUNTIME or name.startswith(("runtime/", "lsp/node_modules/")),
+        require(name in entries | RUNTIME or name.startswith(("runtime/", "lsp/node_modules/")),
                 "unexpected portable file")
         require(not name.lower().endswith(("vcruntime140.dll", "vcruntime140_1.dll")), "unexpected VC runtime")
-    for name in BINARIES | {"lsp/node.exe", "runtime/python.exe"}:
+    for name in entries | {"lsp/node.exe", "runtime/python.exe"}:
         binary(name, installed(name), version)
     inventory = json.loads(read("third_party/inventory.json"))
     for name, key in (("MPL-2.0-SOURCES.zip", "mpl_archive"), ("THIRD_PARTY_NOTICES.txt", "notice"),

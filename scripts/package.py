@@ -1,6 +1,7 @@
 """Assemble deliverables from an explicit source allowlist. Never bundle state or secrets."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import re
 import zipfile
@@ -9,7 +10,8 @@ import tempfile
 from portable import add_language_services, prepare
 
 ROOT = Path(__file__).resolve().parents[1]
-GROUPS = ("docs/images/*.png", "third_party/*.zip", "third_party/*.txt", "third_party/*.json", "examples/energy/*.py", "examples/energy/README.md", "library/*.py", "library/README.md", ".github/workflows/*.yml", "docs/*.md", "protocols/*.json", "scripts/*.py",
+VERSION = json.loads((ROOT / "desktop/tauri.conf.json").read_text(encoding="utf-8"))["version"]
+GROUPS = ("windows/*.cs", "windows/*.manifest", "windows/*.ps1", "docs/images/*.png", "third_party/*.zip", "third_party/*.txt", "third_party/*.json", "examples/energy/*.py", "examples/energy/README.md", "library/*.py", "library/README.md", ".github/workflows/*.yml", "docs/*.md", "protocols/*.json", "scripts/*.py",
           "scripts/snapshots/*.zip", "scripts/snapshots/*.txt",
           "ports/native/*/*.rs", "ports/native/*/*.go", "ports/native/*/*.blood", "ports/native/*.txt",
           "agentflow/miao/*.py", "agentflow/tests/*.py", "gateway/cmd/**/*.go",
@@ -62,12 +64,13 @@ def build(runtime=None, cache=None):
         paths = [p for p in paths if p.parent != ROOT/"scripts/snapshots" or p.suffix != ".zip"]
         paths.extend(ROOT / "bin" / name for name in (
             "miao-gateway.exe", "miao-tools.exe", "miao-app.exe", "WebView2Loader.dll"))
-    target = ROOT / "dist" / f"miao-agent-1.0.0-{label}.zip"
+    target = ROOT / "dist" / f"miao-agent-{VERSION}-{label}.zip"
     target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in paths:
             archive.write(path, "miao-agent/" + path.relative_to(ROOT).as_posix())
         if runtime:
+            archive.write(ROOT / "bin/Miao.exe", "miao-agent/Miao.exe")
             add_language_services(cache, archive)
             for file in sorted(runtime.rglob("*")):
                 if file.is_file():
@@ -88,4 +91,4 @@ if __name__ == "__main__":
             runtime = Path(tmp) / "runtime"
             prepare(args.runtime_cache, runtime)
             checksums.append(build(runtime, args.runtime_cache))
-    (ROOT / "dist/SHA256SUMS-1.0.0.txt").write_text("\n".join(checksums)+"\n", encoding="ascii")
+    (ROOT / f"dist/SHA256SUMS-{VERSION}.txt").write_text("\n".join(checksums)+"\n", encoding="ascii")

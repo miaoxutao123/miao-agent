@@ -17,9 +17,10 @@ def check():
     version = load("desktop/tauri.conf.json")["version"]
     for name in ("desktop/package.json", "desktop/package-lock.json"):
         assert load(name)["version"] == version
+    assert load("desktop/package-lock.json")["packages"][""]["version"] == version
     for name in ("desktop", "tools"):
         assert tomllib.loads((root / name / "Cargo.toml").read_text("utf8"))["package"]["version"] == version
-    for name in ("START_HERE.txt", "RELEASE.md", "desktop/src/welcome.tsx", "scripts/package.py"):
+    for name in ("START_HERE.txt", "RELEASE.md", "desktop/src/welcome.tsx"):
         assert version in (root / name).read_text("utf8"), name
     assert load("protocols/tools.v1.json") == ALL_TOOLS
     assert load("protocols/coding.v1.json") == CODE_TOOLS

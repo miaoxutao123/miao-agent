@@ -21,7 +21,7 @@ import studio
 def check_new_window(base):
     """Launch the real argument parser in a fake managed installation with inert clients."""
     root = base / "managed test"
-    app = root / "releases" / "1.0.0"
+    app = root / "releases" / json.loads((ROOT/"desktop/tauri.conf.json").read_bytes())["version"]
     (app / "bin").mkdir(parents=True)
     (app / "bin" / ("miao-app" + studio.EXE)).touch()
     (root / "config").mkdir()
