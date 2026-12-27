@@ -12,7 +12,7 @@ from miao.tui_setup import ModelSetup, setup
 from miao.tui_views import Picker, Details
 
 
-from test_tui import until
+from test_tui import click_ready, mounted_screen, until
 
 
 PROFILE = dict(alias="local", base_url="https://example.invalid/v1", protocol="openai_chat",
@@ -142,13 +142,15 @@ class SetupTests(unittest.IsolatedAsyncioTestCase):
                 await until(lambda: not self.active)
                 await pilot.click("#activate")
                 await until(lambda: self.active == "local")
-                await pilot.click("#delete")
-                await until(lambda: isinstance(self.app.screen, Details))
+                await click_ready(self.app, pilot, screen, "#delete")
+                await mounted_screen(self.app, Details, "确认变更")
                 await pilot.press("escape")
+                await until(lambda: self.app.screen is screen)
                 self.assertTrue(self.saved)
-                await pilot.click("#delete")
-                await until(lambda: isinstance(self.app.screen, Details))
-                await pilot.click("#confirm")
+                await click_ready(self.app, pilot, screen, "#delete")
+                dialog = await mounted_screen(self.app, Details, "确认变更")
+                self.assertTrue(self.saved)
+                await click_ready(self.app, pilot, dialog, "#confirm")
                 await until(lambda: not self.saved)
                 self.assertFalse(self.writes)
 
