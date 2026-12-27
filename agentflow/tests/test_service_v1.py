@@ -166,7 +166,7 @@ class Terminal(unittest.IsolatedAsyncioTestCase):
             await pilot.pause()
             self.assertIsInstance(app.screen,Details)
             about=str(app.screen.query_one("#details",Static).content)
-            self.assertIn("1.0.0",about)
+            self.assertIn("1.1.0",about)
             self.assertIn("@miaoxutao123",about)
             await pilot.press("escape")
             self.assertEqual(app.prompt.text,"保留草稿")

@@ -5898,12 +5898,12 @@
   "count": 423,
   "locks": {
     "agentflow/windows-py314.lock": "cb33c8b7dc77078797b11865c85a8fdc5939d1dd4ddbbbf434e254dac86dff7a",
-    "desktop/Cargo.lock": "b66604c796a4c7a2723e858065a809b283bbf1caf1d82c7f74e0ab95c68f4c7c",
-    "desktop/package-lock.json": "5a44081ba22209f9d00eb0877ce214c4af4ce619483ca5e86ceedc02b8888b44",
+    "desktop/Cargo.lock": "86f3d99ffcbd704b0f08c251c2868308b374744c8dfda6e9caf246d0ba6d83b8",
+    "desktop/package-lock.json": "397dfe7623679fdda0e3771db0062897c06af28feedcd72d9014805b920e74fb",
     "gateway/go.mod": "624370881ddbddfa9f0afc4e1980fccc3cd2eba6e1cb4bf9c7f443394524791f",
     "gateway/go.sum": "ce1d56df4a97a6d63145a3187c7ac75de713af3493fb68217d4750bda12c4db4",
     "lsp/package-lock.json": "da43f8ff65a2bd8dda00e4a11414caa47b3722cc3c35f0ce78b7361f31eadc0d",
-    "tools/Cargo.lock": "a5d786421445be71ed4c5a70d62e163992db636e87351aef986019ad09820eff"
+    "tools/Cargo.lock": "6ef3c91453589950ab0d414eec911fe3310729474fc49952b7ab95ca322fd3ab"
   },
   "mpl_archive_sha256": "6544d3ae0526415bde919ccdee5b0fe479e8fbe68b066f06eaa5abbd33f02366",
   "notice_sha256": "5546ff515fd2ec2fe28cf3fa08635d5ca3852d49eb61e09bd5f0439d0311d306",

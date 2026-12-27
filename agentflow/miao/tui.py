@@ -505,7 +505,7 @@ class MiaoApp(App):
         self.push_screen(Details("Miao 使用指南", text))
 
     def action_about(self):
-        text = Text("MiaoAgent  1.0.0\n", "bold " + MINT)
+        text = Text("MiaoAgent  1.1.0\n", "bold " + MINT)
         text.append("GitHub  @miaoxutao123\nhttps://github.com/miaoxutao123\n")
         text.append("\n本机工作台\n", "bold " + MINT)
         text.append("Go 模型网关 · Python AgentFlow · Rust 工具层\n")

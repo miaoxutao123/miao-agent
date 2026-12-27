@@ -96,7 +96,7 @@ try{
     await btn('设置').click()
     await page.getByLabel('主题',{exact:true}).selectOption('dark')
     await btn('关于 Miao').click()
-    await modal.getByText(/1.0.0/).waitFor()
+    await modal.getByText(/1\.1\.0/).waitFor()
     await shot('about-dark')
     await modal.getByRole('button',{name:/miaoxutao123/}).click()
     assert.equal(await page.evaluate(()=>window.trace.filter(c=>c.command==='open_project_home').length),1)

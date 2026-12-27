@@ -88,7 +88,7 @@ export function Help({page,change,close,...props}:Props&{page:HelpPage;change:(p
         <div><span>打开帮助</span><kbd>F1</kbd></div>
       </div>
     </>:<div className="about-body">
-      <div className="about-logo"><Mark/><div><h2>MiaoAgent</h2><small>版本 1.0.0 · Windows x64</small></div></div>
+      <div className="about-logo"><Mark/><div><h2>MiaoAgent</h2><small>版本 1.1.0 · Windows x64</small></div></div>
       <p>面向个人项目的桌面助手。可以在工作区里问答、核对资料、编写代码和组织跨应用任务。</p>
       <div className="about-meta">
         <div><span>作者</span><button title="用默认浏览器打开作者的 GitHub 主页" onClick={author}>@miaoxutao123 <ExternalLink/></button></div>

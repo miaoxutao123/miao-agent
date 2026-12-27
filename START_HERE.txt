@@ -1,10 +1,10 @@
-MiaoAgent 1.0.0    /    Windows x64
+MiaoAgent 1.1.0    /    Windows x64
 作者  @miaoxutao123    https://github.com/miaoxutao123
 
 快速开始
 
 1. 把整个 ZIP 解压到你能写入的本机目录。不要从压缩包内部运行。
-2. 双击 Miao.cmd。首次指引可以跳过，按 F1 可重新查看。
+2. 双击 Miao.exe 启动图形工作台。启动异常时可改用 Miao.cmd 查看提示。首次指引可以跳过，按 F1 可重新查看。
 3. 在「设置 → 模型与 API」填写 API Base、可选代理和密钥，拉取模型后勾选添加。
    设为默认后重启生效。没有默认连接时，演示模式可用 demo 体验审批。
    这是固定回复。请先看清工作区和变更内容，演示也可能向工作区写入文件。
@@ -13,6 +13,7 @@ MiaoAgent 1.0.0    /    Windows x64
 
 可选组件
 
+本地开发构建使用自签名证书，Windows 可能显示未知发布者。详见 docs/WINDOWS_APP.md。
 Windows 需要 Microsoft Edge WebView2 运行时与 x64 Visual C++ 运行库。
 如果提示缺少 DLL，请使用微软官方安装程序，详见 README.md。
 源码包不包含内置解释器和应用程序，请按 README.md 中的构建说明操作。
