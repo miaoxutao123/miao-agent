@@ -1,4 +1,4 @@
-"""Offline verification of four release assets against an existing local Git tag (Python 3.11+)."""
+"""Offline verification of release assets against an existing local Git tag (Python 3.11+)."""
 import argparse
 from hashlib import file_digest, sha256
 from io import BytesIO
@@ -154,25 +154,39 @@ def asset_names(tag):
     src, win = (f"miao-agent-{version}-{label}.zip" for label in ("source", "windows-x64"))
     evidence = f"verification-{version}.zip"
     manifest = f"release-SHA256-{version}.txt"
-    return src, win, evidence, manifest
+    files = (src, win, evidence, manifest)
+    if version == "1.0.0":
+        return files
+    return (*files, f"MiaoAgent-{version}-Setup-x64.exe")
+
+
+def check_installer(installer, portable, version):
+    # The Windows builder embeds the original ZIP as a managed resource.
+    # Inspect the bytes on any runner without starting the executable.
+    body = installer.read_bytes()
+    binary(installer.name, body, version)
+    require(portable.read_bytes() in body, "installer does not contain the verified portable ZIP")
 
 
 def check(tag, assets):
-    src, win, evidence, manifest = asset_names(tag)
+    expected = asset_names(tag)
+    src, win, evidence, manifest, *installers = expected
     version = tag[1:]
     items = list(assets.iterdir())
-    require({p.name for p in items} == {src, win, evidence, manifest}
-            and all(p.is_file() and not p.is_symlink() for p in items), "expected exactly four release files")
+    require({p.name for p in items} == set(expected)
+            and all(p.is_file() and not p.is_symlink() for p in items), f"expected exactly {len(expected)} release files")
     digests = {}
-    for name in (src, win, evidence):
+    for name in (src, win, evidence, *installers):
         with (assets / name).open("rb") as f:
             digests[name] = file_digest(f, "sha256").hexdigest()
     sums((assets / manifest).read_bytes(), digests, manifest)
+    for installer in installers:
+        check_installer(assets / installer, assets / win, version)
     with ZipFile(assets / evidence) as archive:
         verification(archive, version, {p: digests[p] for p in (src, win)})
     with ZipFile(assets / src) as source, ZipFile(assets / win) as portable:
         total, count = packages(source, portable, version, tag)
-    print(f"PASS {tag}: 4 assets, {total} tagged source files, {count} Windows files, verification checksums")
+    print(f"PASS {tag}: {len(expected)} assets, {total} tagged source files, {count} Windows files, verification checksums")
 
 
 if __name__ == "__main__":

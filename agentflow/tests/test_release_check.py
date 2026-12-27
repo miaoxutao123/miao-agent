@@ -23,6 +23,25 @@ def archive(files):
 
 
 class ReleaseCheck(unittest.TestCase):
+    def test_installer_must_embed_the_exact_portable_package(self):
+        from tempfile import TemporaryDirectory
+        self.assertEqual(len(audit.asset_names("v1.0.0")), 4)
+        name = "MiaoAgent-1.1.0-Setup-x64.exe"
+        self.assertEqual(audit.asset_names("v1.1.0")[4:], (name,))
+        with TemporaryDirectory() as tmp:
+            installer = Path(tmp) / name
+            package = Path(tmp) / "portable.zip"
+            package.write_bytes(b"payload-one")
+            pe = b"MZ".ljust(60, b"\0") + (64).to_bytes(4, "little") + b"PE\0\0d\x86"
+            installer.write_bytes(pe + package.read_bytes() + b"signature")
+            audit.check_installer(installer, package, "1.1.0")
+            package.write_bytes(b"payload-two")
+            with self.assertRaisesRegex(ValueError, "verified portable"):
+                audit.check_installer(installer, package, "1.1.0")
+            installer.write_bytes(package.read_bytes())
+            with self.assertRaisesRegex(ValueError, "Windows x64"):
+                audit.check_installer(installer, package, "1.1.0")
+
     def test_private_files_and_ambiguous_paths(self):
         for path in ("runtime/.env.local", ".runtime/state.db", "runtime/secrets.json", "runtime/id_rsa",
                      "../file", "dir/file:stream", "dir/./file", "bin/APP.exe"):

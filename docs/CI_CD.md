@@ -17,18 +17,18 @@ Windows 常规测试使用宿主默认 MSVC，隔离工程评测使用与便携�
 
 进入 GitHub Actions 的 **miao-release**，从 main 选择 Run workflow，填入已有正式标签（例如 `v1.0.0`），保持 `publish` 关闭。默认只读。GitHub 产生正式发布事件时也会触发只读复核。
 
-本机可对同一组下载文件离线执行以下命令。目录中只放四个附件，仓库需包含对应 Git 标签。
+本机可对同一组下载文件离线执行以下命令。目录中只放对应版本的发布附件（1.0.0 为四个，1.1.0 起为五个），仓库需包含对应 Git 标签。
 
 ```powershell
 python -B scripts/release_check.py --tag v1.0.0 --assets dist/v1.0.0/assets
 ```
 
-核验范围包括三个 ZIP 的 SHA-256、验收包内的摘要与安装记录、源码包逐文件比对 Git 标签、便携版中共享文件与版本、运行时、隐私路径、第三方声明和 Windows 二进制格式。核验不会运行附件中的代码。检查结果不能证明二进制可复现，也不能替代代码签名、密钥与截图的人工复核。
+核验范围包括三个 ZIP 和新版安装器的 SHA-256、安装器内嵌便携包与独立下载的逐字节一致性、验收包内的摘要与安装记录、源码包逐文件比对 Git 标签、便携版中共享文件与版本、运行时、隐私路径、第三方声明和 Windows 二进制格式。核验不会运行附件中的代码。检查结果不能证明二进制可复现，也不能替代代码签名、密钥与截图的人工复核。
 
 ## 交付新版本
 
 1. 按[开发手册](../HANDBOOK.md#制作交付包)准备当前版本，在 main 上确认对应提交的 `miao-check` 已通过。使用指向该提交的正式标签。不要覆盖已发布的标签。
-2. 在 GitHub 为该标签准备草稿，写好发布说明，附上经过隐私复核的四个文件。以 `X.Y.Z` 表示版本数字，文件名为 `miao-agent-X.Y.Z-windows-x64.zip`、`miao-agent-X.Y.Z-source.zip`、`verification-X.Y.Z.zip` 和 `release-SHA256-X.Y.Z.txt`。后者按每行“十六进制 SHA-256、两个空格、文件名”列出前三项。验收目录下的 `packages.txt` 绑定两个发行包，`SHA256SUMS.txt` 覆盖验收目录其余文件。
+2. 在 GitHub 为该标签准备草稿，写好发布说明，附上经过隐私复核的五个文件。以 `X.Y.Z` 表示版本数字，文件名为 `miao-agent-X.Y.Z-windows-x64.zip`、`miao-agent-X.Y.Z-source.zip`、`verification-X.Y.Z.zip`、`MiaoAgent-X.Y.Z-Setup-x64.exe` 和 `release-SHA256-X.Y.Z.txt`。后者按每行“十六进制 SHA-256、两个空格、文件名”列出前四项。验收目录下的 `packages.txt` 绑定两个发行包，`SHA256SUMS.txt` 覆盖验收目录其余文件。
 3. 确认要对外发布时，从 main 手动运行 **miao-release**，填入该标签并勾选 `publish`。只有这项任务请求仓库内容写权限。它核验 CI、标签和草稿附件，临发布前再次检查提交及草稿元数据，发现变化就停止。不会创建新标签、重传附件或修改现有正式版。
 4. 在发布页复核说明和下载链接。需要重新验证时使用默认只读模式。
 

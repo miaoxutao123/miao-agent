@@ -46,4 +46,4 @@ python scripts/windows_build.py setup
 python scripts/windows_build.py sign-setup --thumbprint $thumbprint --timestamp $timestamp
 ```
 
-没有签名身份时可跳过两个签名命令，得到未签名构建。修改应用程序后必须按顺序重新打包再签安装器。图形安装器位于 `dist/v1.1.0/windows`，作为本地安装交付，独立于原有四附件发布流程。
+没有签名身份时可跳过两个签名命令，得到未签名构建。修改应用程序后必须按顺序重新打包再签安装器。图形安装器位于 `dist/v1.1.0/windows`，从 1.1.0 起与便携版一起发布。复制签名后的安装器到附件目录，将其 SHA-256 纳入 `release-SHA256-1.1.0.txt`，再按[发行流程](CI_CD.md)复核。
