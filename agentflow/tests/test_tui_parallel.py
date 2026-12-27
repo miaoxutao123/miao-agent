@@ -13,7 +13,7 @@ from miao.tui_merge import ManualMerge, baseline_lines
 from miao.tui_checkpoints import Checkpoint
 from miao.tui_parallel import SplitTask, RetryMember, MergePreview, NewParallel, ParallelBoard, quality_text, tasks_from_lines
 from miao.tui_views import Details, Picker
-from test_tui import command, response, until
+from test_tui import click_ready, command, mounted_screen, response, until
 
 
 def item(key):
@@ -169,7 +169,13 @@ class GroupTests(unittest.IsolatedAsyncioTestCase):
             price=dict(input_micros_per_million=1500000, output_micros_per_million=3000000)))
         self.assertIn("排队 2 · 窗口 262,144 · 每百万 Token 输入 1.5 / 输出 3", label)
         self.assertIn("未定价", model_label("local", dict(tools=False, price=None)))
-        self.assertIn("本机 Strata", model_label("qwen4", dict(tools=True,local_strata=True)))
+        for tools, capability in ((True, "工具可用"), (False, "仅文本")):
+            for name, remote, strata in (("qwen4", False, True), ("custom", False, False),
+                                         ("qwen4", True, False), ("cloud", True, False)):
+                with self.subTest(name=name, remote=remote, tools=tools):
+                    info = dict(tools=tools, local_endpoint=not remote, local_strata=strata)
+                    self.assertEqual(model_label(name, info), f"{name} · {capability} · 排队 0")
+        self.assertIn("经代理连接", model_label("cloud", dict(tools=True, via_proxy=True)))
 
     def test_spec_and_billing(self):
         self.assertEqual(baseline_lines([{"diff": "@@ -1 +1 @@\n-old\n+new"}]), "    1  old")
@@ -584,23 +590,24 @@ class GroupTests(unittest.IsolatedAsyncioTestCase):
         app = self.app
         async with app.run_test(size=(120, 35)) as pilot:
             await pilot.press("ctrl+g", "enter")
-            await until(lambda: isinstance(app.screen, ParallelBoard))
-            await pilot.click("#resume-group")
-            await until(lambda: self.group["state"] == "running")
-            self.assertTrue(app.screen.query_one("#discard-group").disabled)
-            await pilot.click("#cancel-group")
-            self.assertIsInstance(app.screen, Details)
+            board = await mounted_screen(app, ParallelBoard)
+            await click_ready(app, pilot, board, "#resume-group")
+            await until(lambda: board.group["state"] == "running")
+            self.assertTrue(board.query_one("#discard-group").disabled)
+            await click_ready(app, pilot, board, "#cancel-group")
+            await mounted_screen(app, Details, "取消任务组")
             await pilot.press("escape")
+            await until(lambda: app.screen is board)
             self.assertEqual(len(self.posts), 1)
-            await pilot.click("#cancel-group")
-            await pilot.pause()  # Wait for the newly mounted confirmation dialog to lay out.
-            await pilot.click("#confirm")
-            await until(lambda: self.group["state"] == "cancelled")
-            await pilot.click("#discard-group")
+            await click_ready(app, pilot, board, "#cancel-group")
+            dialog = await mounted_screen(app, Details, "取消任务组")
+            self.assertEqual(len(self.posts), 1)
+            await click_ready(app, pilot, dialog, "#confirm")
+            await until(lambda: board.group["state"] == "cancelled")
+            await click_ready(app, pilot, board, "#discard-group")
+            dialog = await mounted_screen(app, Details, "清理整组副本")
             self.assertEqual(len(self.posts), 2)
-            self.assertIsInstance(app.screen, Details)
-            await pilot.pause()
-            await pilot.click("#confirm")
+            await click_ready(app, pilot, dialog, "#confirm")
             await until(lambda: self.group["state"] == "discarded")
             self.assertEqual([p for p, _ in self.posts], ["parallel/gid/resume", "parallel/gid/cancel",
                                                          "parallel/gid/discard"])

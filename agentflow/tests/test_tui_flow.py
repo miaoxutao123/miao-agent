@@ -7,7 +7,7 @@ import httpx
 from miao.tui import MiaoApp
 from miao.tui_flow import FlowStatus, Material, NewFlow, receipt
 from miao.tui_views import Details, Picker
-from test_tui import command, response, until
+from test_tui import click_ready, command, mounted_screen, response, until
 
 
 class FlowTerminal(unittest.IsolatedAsyncioTestCase):
@@ -109,20 +109,23 @@ class FlowTerminal(unittest.IsolatedAsyncioTestCase):
             await p.click("#app-browser")
             await p.click("#flow-team")
             for action in ("start", "resume"):
+                owner = self.app.screen
                 for accept in (False, True):
                     if action == "start":
                         await p.press("ctrl+s")
                     else:
-                        await p.click("#flow-resume")
-                    await until(lambda: isinstance(self.app.screen, Details))
-                    body = str(self.app.screen.content)
+                        await click_ready(self.app, p, owner, "#flow-resume")
+                    dialog = await mounted_screen(self.app, Details)
+                    body = str(dialog.content)
                     for name in ("Kimi", "OpenAI", "浏览器", "生成合成网页", "a.csv"):
                         self.assertIn(name, body)
                     self.assertEqual(len(self.calls), 0 if action == "start" else 2)
                     if accept:
-                        await p.click("#confirm")
+                        await click_ready(self.app, p, dialog, "#confirm")
                     else:
                         await p.press("escape")
+                        await until(lambda: self.app.screen is owner)
+                        self.assertEqual(len(self.calls), 0 if action == "start" else 2)
                 await until(lambda: isinstance(self.app.screen, FlowStatus) and self.app.screen.run["status"] == "running")
                 await p.pause()
                 if action == "start":

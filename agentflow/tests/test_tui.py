@@ -39,6 +39,19 @@ async def mounted_screen(app, screen_type, heading=""):
     return app.screen
 
 
+async def click_ready(app, pilot, owner, selector):
+    # Textual ignores clicks during the previous press animation, even if the
+    # confirmation screen has already been dismissed and its parent is back.
+    def ready():
+        if app.screen is not owner:
+            return False
+        button = owner.query_one(selector)
+        return button.region and button.display and not button.disabled and not button.has_class("-active")
+
+    await until(ready)
+    await pilot.click(selector)
+
+
 async def command(app, pilot, name):
     await pilot.press("ctrl+p")
     picker = await mounted_screen(app, Picker)
